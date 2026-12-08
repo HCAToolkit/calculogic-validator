@@ -557,13 +557,19 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
 
 ##### `logic`
 
-- **Meaning:** interaction/state/behavior logic for a specific target.
+- **Meaning:** computational or behavioral implementation for a specific target.
 - **Purpose / use-cases:**
-  - event handling and transitions
+  - deterministic calculations and transformations
+  - algorithmic processing and decision-making
+  - event handling and interaction behavior
+  - state transitions and lifecycle behavior
   - local behavior orchestration
 - **Non-goals / misuse examples:**
   - not static reference/config payloads (use `knowledge`)
   - not contract-boundary parsing/shape guard files (use `contracts`)
+  - not composition of a unit's parts (use `host`) or integration glue between modules (use `wiring`)
+  - not result-layer preparation of computed outputs for their consumers (use `results`); computing those outputs is `logic`
+- **Boundary note:** classification follows the file's primary responsibility, not its implementation shape. Whether the implementation is pure or stateful, synchronous or asynchronous, does not decide the role. Computation and behavior share this role; whether they are distinct agnostic core meanings is open (calculogic-validator#197) and is not decided by this entry. Parsing or guarding the terms of a cross-participant agreement belongs to `contracts`; other parsing is `logic`.
 - **Category:** `concern-core`
 - **Status:** `active`
 
@@ -950,17 +956,19 @@ Defines style concerns tied to the build layer (layout/visual styling for built 
 #### `logic`
 
 **Purpose:**  
-Defines interaction/state/behavior logic for a section.
+Defines computational or behavioral implementation for a semantic target. Meaning: see the `logic` entry in Role Semantics Definitions.
 
 **Use when:**
 
-- event handling, state transitions, interaction logic
-- orchestration of local behavior for the section (not structural layout composition)
+- calculations, transformations, algorithms, decision-making
+- event handling, state transitions, interaction logic, lifecycle behavior
+- orchestration of local behavior (not structural layout composition)
 
 **Do not use when:**
 
 - file is primarily static config/reference data (use `knowledge`)
 - file is mainly shared cross-file integration setup (use `wiring`)
+- file's primary responsibility is parsing or guarding the terms of a contract (use `contracts`)
 
 #### `knowledge`
 
@@ -1427,7 +1435,8 @@ This section is guidance only (not a hard validation rule unless explicitly prom
   - `.module.css` indicates CSS Modules format (tooling-scoped CSS), not a Calculogic role
 
 - `*.logic.ts`
-  - pure logic, state transforms, reducers, selectors, parsing, guards, behavioral helpers
+  - computation and transformations (pure or stateful), algorithms, state transforms, reducers, selectors, behavioral helpers
+  - parsing other than contract-boundary parsing and shape guards (those are `contracts`)
   - avoid UI rendering concerns where possible
 
 - `*.contracts.ts`
