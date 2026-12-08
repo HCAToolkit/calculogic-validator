@@ -81,6 +81,8 @@ This spec is intentionally explicit and semantic (no guessing/inference required
     - [Category ↔ Surface Allowance Matrix (governance)](#category--surface-allowance-matrix-governance)
     - [Role Status Values (deterministic vocabulary)](#role-status-values-deterministic-vocabulary)
     - [Role Change-Control Rules](#role-change-control-rules)
+    - [Agnostic Core Meanings (deterministic set)](#agnostic-core-meanings-deterministic-set)
+    - [Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance)
     - [Semantic authority and synchronization](#semantic-authority-and-synchronization)
     - [Validator taxonomy compatibility (naming slice)](#validator-taxonomy-compatibility-naming-slice)
     - [Governance validity rule (taxonomy)](#governance-validity-rule-taxonomy)
@@ -484,6 +486,51 @@ Status values are scoped to entries in this master list. They describe semantic 
 - Provisional roles MUST include a finalization plan note describing what evidence/conditions would make the role `active` versus removed/renamed.
 - Deprecated roles MUST include a deprecation note and migration intent (manual migration intent is acceptable; no automatic mapping promise required).
 - Role meaning changes MUST update the semantics definition block in this document first, then any downstream validator/spec references. A change to a registry `definition` that alters a role's meaning is a role meaning change.
+- Agnostic core meaning changes MUST update [Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set) first, then the agnostic-core-meanings registry. Adding, splitting, renaming or removing a meaning additionally requires the reasoning need that justifies it (granularity rule below).
+
+#### Agnostic Core Meanings (deterministic set)
+
+Agnostic core meanings are a small vocabulary for the kind of contribution a role makes, independent of its category and its name. They are coarser than roles: several roles share a meaning, and one role can carry several.
+
+**Granularity rule.** A meaning is added or split only when a reasoning need requires the distinction. A distinction that the roles already express stays at the role level. For example, `host` and `wiring` both carry `structure`, and their ownership difference is stated in their role entries. The meaning layer does not repeat the role vocabulary.
+
+| Meaning | Central concept | Definition |
+| --- | --- | --- |
+| `structure` | Organization and relationships | Composition, arrangement, assembly, and relationships of parts within a whole. |
+| `behavior` | Operations and activity | Actions, computations, transformations, decisions, responses, state transitions, and other operational activity. |
+| `reference` | Established information | Declarative meaning, static knowledge, reusable facts, or domain reference content. |
+| `output` | Deliverable information | Preparation and delivery of derived information or results for consumption. |
+| `presentation` | Treatment of what is surfaced | Arrangement, formatting, and treatment of information, capabilities, or deliverables to support perception and usability. |
+
+Notes:
+
+- `behavior` covers computation because computation and behavior both describe what an artifact does, rather than what it contains, declares, delivers or presents.
+- `output` covers both preparing derived information and delivering it, including surfacing it through an output surface such as a rendered readout.
+- `presentation` is the treatment of something being surfaced. It is broader than visual styling: console formatting and accessible formatting are also `presentation`.
+
+**Ownership.** The meanings and the role meaning assignments are owned by the Naming slice: both registries are Naming inventory registries. Another slice that needs them reaches them through a declared bridge (`registry-lifecycle-builtin-custom.spec.md`, §9.4). None exists at this revision.
+
+#### Role meaning assignments and style inheritance
+
+The resolved Naming category-role perspective assigns each role its `agnosticCoreMeanings`, a non-empty list. Meaning lists are sets: order and duplicates carry no meaning, and comparisons treat them as sets.
+
+A perspective entry with `inheritsFrom` is a derived role: it takes its parent's meanings as `baseMeanings` and adds `overlayMeanings`. For a derived role with base B and overlay O:
+
+1. **Base equals parent.** B equals the parent role's `agnosticCoreMeanings`.
+2. **Union.** The role's `agnosticCoreMeanings` equals B together with O.
+3. **Overlay adds.** O shares no meaning with B: an overlay contributes a meaning the base lacks, rather than restating one.
+4. **Depth one.** The parent role does not itself declare `inheritsFrom`. This excludes chains and cycles, including a role inheriting from itself.
+
+These rules describe registry validity for every resolved set, Builtin or Custom.
+
+Current derived roles:
+
+| Role | Parent | Base | Overlay |
+| --- | --- | --- | --- |
+| `build-style` | `concern-core` / `build` | `structure` | `presentation` |
+| `results-style` | `concern-core` / `results` | `output` | `presentation` |
+
+**Enforcement at this revision.** Naming's registry-set validation (`validateNamingRegistrySet`), which the registry lifecycle runs for every registry root, checks that meaning lists name declared meanings and that `inheritsFrom` names an existing role. It does not yet check rules 1–4 (see Documentation debt below).
 
 #### Semantic authority and synchronization
 
@@ -497,11 +544,14 @@ Each taxonomy fact has one owner. Other places that state the fact are dependent
 | Runtime eligibility | The resolved Naming registry set (`NamingValidatorSpec.md`, Role Registry Metadata) | none |
 | Semantic maturity and lifecycle intent | The entry's **Status** line and finalization or deprecation notes; for roles without an entry, their placement under Planned role lanes or Optional / Future Roles | none |
 | Category meaning | [Role Categories](#role-categories-deterministic-set) | The `definition` field of the Naming categories registry |
+| Agnostic core meaning | [Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set) | The `definition` field of the Naming agnostic-core-meanings registry |
+| Rules for role meaning assignments and inheritance | [Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance) | none |
+| Runtime meaning assignment of a role | The resolved Naming category-role perspective registry | none |
 
 Rules for dependent copies:
 
 - Usage-guidance sections add guidance and examples. They never define a different meaning; where one differs from the Role Semantics Definitions entry, the entry governs and the guidance is corrected.
-- A registry `definition` is a runtime-carried summary of the meaning defined here. It must be implied by that meaning and does not define meaning of its own.
+- A registry `definition` is a runtime-carried summary of the meaning defined here. It must be implied by that meaning and does not define meaning of its own. This applies to role, category and agnostic core meaning definitions alike.
 - The runtime category of a role that has an entry here should equal the entry's intended category.
 
 Synchronization:
@@ -514,7 +564,9 @@ Synchronization:
 Documentation debt and open reconciliation items (at this revision):
 
 - Legacy exceptions to the eligibility gate: every role that the Builtin registry admits and that appears here only under Planned role lanes or Optional / Future Roles, without an entry in Role Semantics Definitions.
-- No open registry alignment items: the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
+- Agnostic core meaning definitions: the Builtin agnostic-core-meanings registry's `definition` fields for `structure`, `behavior`, `output` and `presentation` predate [Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set). This is an approved semantic decision not yet implemented in the registry (calculogic-validator#197).
+- Inheritance rules: Naming registry-set validation does not yet enforce rules 1–4 of [Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance). The Builtin data satisfies them (calculogic-validator#197).
+- Role registry alignment (resolved): the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
 
 #### Validator taxonomy compatibility (naming slice)
 
@@ -569,7 +621,7 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
   - not contract-boundary parsing/shape guard files (use `contracts`)
   - not composition of a unit's parts (use `host`) or integration glue between modules (use `wiring`)
   - not result-layer preparation of computed outputs for their consumers (use `results`); computing those outputs is `logic`
-- **Boundary note:** classification follows the file's primary responsibility, not its implementation shape. Whether the implementation is pure or stateful, synchronous or asynchronous, does not decide the role. Computation and behavior share this role; whether they are distinct agnostic core meanings is open (calculogic-validator#197) and is not decided by this entry. Parsing or guarding the terms of a cross-participant agreement belongs to `contracts`; other parsing is `logic`.
+- **Boundary note:** classification follows the file's primary responsibility, not its implementation shape. Whether the implementation is pure or stateful, synchronous or asynchronous, does not decide the role. Computation and behavior share this role and one agnostic core meaning, `behavior` ([Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set)). Parsing or guarding the terms of a cross-participant agreement belongs to `contracts`; other parsing is `logic`.
 - **Category:** `concern-core`
 - **Status:** `active`
 
@@ -597,7 +649,7 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
   - not general interaction workflows (use `logic`)
   - not establishing a region's structure or anchors (use `build`)
   - not visual styling declarations (use `results-style`)
-- **Boundary note:** producing an output does not by itself establish a `results` responsibility, since nearly every computation produces output; `results` applies when preparing or presenting derived information for its consumers is the primary responsibility. In CCS-governed UI, Build establishes the structural homes and anchors and Results supplies readouts within them, without creating or reordering that structure (`CCS.md`). The distinction from `build` and `logic` is responsibility, not implementation technology: emitting JSX does not make a file `build`, and imperative drawing does not make it `logic`. The agnostic core meanings of `results`, and the `results-style` inheritance from it, are open (calculogic-validator#197) and are not decided by this entry.
+- **Boundary note:** producing an output does not by itself establish a `results` responsibility, since nearly every computation produces output; `results` applies when preparing or presenting derived information for its consumers is the primary responsibility. In CCS-governed UI, Build establishes the structural homes and anchors and Results supplies readouts within them, without creating or reordering that structure (`CCS.md`). The distinction from `build` and `logic` is responsibility, not implementation technology: emitting JSX does not make a file `build`, and imperative drawing does not make it `logic`. Preparing and delivering readouts is the agnostic core meaning `output`; their visual or formatting treatment is the `presentation` overlay that `results-style` adds ([Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance)).
 - **Category:** `concern-core`
 - **Status:** `active`
 
