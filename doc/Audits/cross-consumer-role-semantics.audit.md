@@ -12,7 +12,7 @@ This is the first bounded investigation under calculogic-validator#192 (cross-co
 - **Findings** are Informative: they record what the sources say.
 - **Proposals** are Draft-Assumptions (`DocumentContentClassificationConvention-V1.md`). Each needs an owner decision and its own bounded slice before anything changes.
 
-**Main result: no new role is needed for any of the three questions.** In each case the governing role definition (Role Semantics Definitions in `FileNamingMasterList-V1_1.md`) is narrower or less precise than other parts of the same document:
+**Recommended outcome: no new role is needed for any of the three questions**, subject to owner decisions. In each case the governing role definition (Role Semantics Definitions in `FileNamingMasterList-V1_1.md`) is narrower or less precise than other parts of the same document:
 - the usage guidance
 - the Role to Extension Guidance
 - CCS, the concern system the roles come from
@@ -181,10 +181,10 @@ Under the synchronization rules, the entry governs and guidance is corrected to 
 
 ## 6. Classification of the questions
 
-| Question | Semantic clarification | New vocabulary | Incomplete operationalization | Consumer misclassification |
+| Question | Semantic clarification | New vocabulary | Incomplete operationalization | Consumer classification affected by governing guidance |
 |---|---|---|---|---|
 | V1 pure computation | yes (P1) | no | no | no |
-| `results` concern versus role | yes (P2) | no; agnostic meaning open | no | yes: MotionLab display components |
+| `results` concern versus role | yes (P2) | no; agnostic meaning open | no | yes: MotionLab display-component candidates, which followed the governing entry as written |
 | V2 host, wiring and logic | yes (P3) | no | legacy names in this repository | open per file |
 
 ## 7. Recommended next slices (each its own issue under #192)
@@ -199,3 +199,9 @@ Under the synchronization rules, the entry governs and guidance is corrected to 
 
 - Other inventory questions under #192: V3 external boundaries and `adapter`, V4 representations, V5 test support, V6 semantic-name scoping, V7 folder names, V8 entry points and V10 command-line configuration.
 - Changes to any document other than this audit and its index entry, any registry or runtime change, and any consumer change.
+
+## Corrections
+
+- **2026-12-08 (calculogic-validator#195), wording only; no finding changed.**
+  - **§6:** the column "Consumer misclassification" is renamed "Consumer classification affected by governing guidance". MotionLab's inventory applied the `results` entry as it was written. The candidates were affected by the narrower governing definition, not by a misapplication of it.
+  - **Summary:** "no new role is needed" is stated as the recommended outcome, subject to owner decisions, as the #193 review asked.

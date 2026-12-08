@@ -587,13 +587,17 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
 
 ##### `results`
 
-- **Meaning:** result-layer output shaping/mapping/preparation.
+- **Meaning:** preparation and presentation of derived outputs and readouts for a specific target.
 - **Purpose / use-cases:**
-  - transforming domain/app data into result-friendly structures
-  - rendering-oriented output preparation in the results concern
+  - organizing computed or derived values into consumer-ready readouts (summaries, counts, scores, result-friendly structures)
+  - presenting readouts through an output surface (lists, tables, overlays, graphs, debug panels), including render-level result composition when UI-facing
+  - preparing readouts that are consumed without being displayed (for example by a diagnostics or tool interface)
 - **Non-goals / misuse examples:**
+  - not the computation that produces the underlying values (use `logic`)
   - not general interaction workflows (use `logic`)
+  - not establishing a region's structure or anchors (use `build`)
   - not visual styling declarations (use `results-style`)
+- **Boundary note:** producing an output does not by itself establish a `results` responsibility, since nearly every computation produces output; `results` applies when preparing or presenting derived information for its consumers is the primary responsibility. In CCS-governed UI, Build establishes the structural homes and anchors and Results supplies readouts within them, without creating or reordering that structure (`CCS.md`). The distinction from `build` and `logic` is responsibility, not implementation technology: emitting JSX does not make a file `build`, and imperative drawing does not make it `logic`. The agnostic core meanings of `results`, and the `results-style` inheritance from it, are open (calculogic-validator#197) and are not decided by this entry.
 - **Category:** `concern-core`
 - **Status:** `active`
 
@@ -988,16 +992,18 @@ Defines static knowledge/config/schema/reference data used by a section.
 #### `results`
 
 **Purpose:**  
-Defines result shaping, result mapping, or result-layer output preparation.
+Defines preparation and presentation of derived outputs and readouts. Meaning: see the `results` entry in Role Semantics Definitions.
 
 **Use when:**
 
-- output/result processing belongs to the results concern
-- transforming data into result-friendly structures
+- shaping, mapping or summarizing derived data into consumer-ready readouts
+- presenting readouts, including render-level result composition when UI-facing
 
 **Do not use when:**
 
+- the file computes the underlying values (`logic`)
 - behavior belongs to general interaction logic (`logic`)
+- the file establishes a region's structure and anchors (`build`)
 - file is strictly visual styling for results (`results-style`)
 
 #### `results-style`
@@ -1449,8 +1455,9 @@ This section is guidance only (not a hard validation rule unless explicitly prom
   - canonical constants, descriptors, definitions, metadata
 
 - `*.results.tsx` or `*.results.ts`
-  - result shaping, mapping, presentation assembly for result output
-  - may include render-level result composition if UI-facing
+  - preparation of derived outputs: shaping, mapping, summarizing for consumers
+  - presentation of readouts; may include render-level result composition if UI-facing
+  - not the computation behind the values (`logic`)
 
 - `*.results-style.css` or `*.results-style.module.css`
   - default style formats for results-layer presentation
