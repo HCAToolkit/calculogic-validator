@@ -637,19 +637,23 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
   - not executable behavior itself (`logic`)
   - not a file that only exposes or forwards an entry into the unit without composing it (`entry`)
   - not the definition of a command-line interaction surface (`cli`)
-- **Boundary note:** the distinctions above are behavioral, not based on file extension or folder location. Existing filenames that do not match this meaning (for example single-line re-export files using `host`) are not renamed by this definition; they follow the legacy rename policy.
+- **Boundary note:** the distinctions above are behavioral, not based on file extension or folder location. Existing filenames that do not match this meaning (for example single-line re-export files using `host`) are not renamed by this definition; they follow the legacy rename policy. The distinction from `wiring` is ownership: `host` owns the composition of the unit (which parts form it, their construction and initialization, and its starting point), while `wiring` owns the connection and integration relationships between parts and may take part in a composition without owning it. Coordination here is the unit-level arrangement of its parts, not the behavior those parts implement (`logic`). Statefulness, size and internal step coordination do not decide among `host`, `wiring` and `logic`.
 - **Category:** `architecture-support`
 - **Status:** `active`
 
 ##### `wiring`
 
-- **Meaning:** integration glue connecting modules/contracts/adapters for a target.
+- **Meaning:** integration glue for a target: it owns the connection and integration relationships between modules, contracts, adapters, or other parts.
 - **Purpose / use-cases:**
-  - dependency hookups and module composition
-  - shared integration setup that reduces repetition
+  - dependency hookups, bindings, and registrations between parts
+  - adapter attachment and shared integration setup that reduces repetition
+  - connecting parts within a composition it takes part in, without owning the unit's composition
 - **Non-goals / misuse examples:**
+  - not ownership of a bounded unit's composition: which parts form it, their construction and initialization, and its starting point (`host`)
+  - not the computational or behavioral implementation of the parts it connects (`logic`)
   - not a mixed junk drawer with unclear ownership
   - not replacing clear concern files where concern ownership is explicit
+- **Boundary note:** the difference from `host` is not whether a file performs assembly-related operations, but whether it owns the assembled unit or the relationships through which the unit's parts connect. `wiring` may take part in composition (for example by registering providers or binding parts within a unit a host composes) without owning that composition. Statefulness, size and internal step coordination do not decide among `host`, `wiring` and `logic`. Existing filenames that do not match this meaning (for example unit composition roots named `wiring`) are not renamed by this definition; they follow the legacy rename policy.
 - **Category:** `architecture-support`
 - **Status:** `active`
 
@@ -1078,9 +1082,9 @@ This is the “main file” concept (canonical name). Meaning: see the `host` en
 **Do not use when:**
 
 - file is mostly local section rendering details (`build`)
-- file is mostly integration helpers/shared adapters (`wiring`)
+- file owns connection and integration relationships between parts rather than the unit's composition (`wiring`)
 - file only exposes or forwards an entry into the unit (`entry`)
-- file mainly implements the behavior being run (`logic`)
+- file mainly implements the behavior being run, including a stateful lifecycle, however much it coordinates internally (`logic`)
 
 **Examples:**
 
@@ -1095,19 +1099,20 @@ This is the “main file” concept (canonical name). Meaning: see the `host` en
 #### `wiring`
 
 **Purpose:**  
-Connects modules/contracts/helpers and supports composition/integration while reducing repetition.  
-This is the “glue file” concept (canonical name).
+Owns connection and integration relationships between modules, contracts, adapters, or other parts, reducing repeated connection code.  
+This is the “glue file” concept (canonical name). Meaning: see the `wiring` entry in Role Semantics Definitions.
 
 **Use when:**
 
 - connecting modules together
 - registry hookups
-- adapter assembly
+- adapter attachment
 - shared integration setup
 - reducing repeated connection code in concern files
 
 **Do not use when:**
 
+- file owns the composition of a bounded unit: which parts form it, their construction and initialization, and its starting point (`host`)
 - file becomes a generic junk drawer
 - the logic belongs clearly to one concern file (`logic`, `build`, etc.)
 - the file has no explicit target/semantic name
@@ -1424,12 +1429,13 @@ This section is guidance only (not a hard validation rule unless explicitly prom
 ### Recommended patterns
 
 - `*.host.tsx`
-  - UI composition/container entry for a semantic surface
+  - UI composition root for a semantic surface: owns which sub-sections form it
   - may orchestrate sub-sections and structural layout relationships
 
 - `*.wiring.ts` or `*.wiring.tsx`
-  - composition/integration wiring
-  - provider hookups, adapters, orchestration, assembly, registration, dependency linking
+  - connection and integration relationships between parts
+  - provider hookups, adapter attachment, registration, bindings, dependency linking
+  - may take part in a composition without owning it (owning a unit's composition is `host`)
 
 - `*.build.tsx`
   - UI build/render composition for a semantic surface/component
