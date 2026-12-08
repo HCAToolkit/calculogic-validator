@@ -163,6 +163,8 @@ Authority labels used in this index:
 
 - `doc/Audits/cross-consumer-role-semantics.audit.md`
   **Authority:** audit snapshot. **Intended use:** first cross-consumer investigation under #192, comparing the `logic`, `results`, `host` and `wiring` role definitions with their usage guidance, CCS, the Naming registries and practice in this repository, Calculogic React App and MotionLab; records clarification proposals P1–P3 as draft assumptions, with no convention, registry or runtime change.
+- `doc/Audits/agnostic-core-meanings-and-style-inheritance.audit.md`
+  **Authority:** audit snapshot. **Intended use:** decision record for #197, evaluating whether the agnostic core meanings and the concern-style inheritance model still represent `logic`, `results` and the style roles after #198–#200; records recommendations R1–R5 (definition refinements, the overlay rules and a governing meanings section) as draft assumptions, with no convention, registry or runtime change.
 
 ## 8) Maintenance note
 
