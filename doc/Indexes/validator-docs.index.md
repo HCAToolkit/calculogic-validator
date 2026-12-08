@@ -161,6 +161,9 @@ Authority labels used in this index:
 - `doc/Audits/tree-structural-addressing-comparison.audit.md`
   **Authority:** audit snapshot. **Intended use:** comparison-only evidence (#40) of Tree's private addressed snapshot against the shared Structural Addressing `tree-codebase` output, with classified differences (equivalent, intentional membership, defects), real-repository results, and migration requirements for the Addressing → Tree convergence under #39.
 
+- `doc/Audits/cross-consumer-role-semantics.audit.md`
+  **Authority:** audit snapshot. **Intended use:** first cross-consumer investigation under #192, comparing the `logic`, `results`, `host` and `wiring` role definitions with their usage guidance, CCS, the Naming registries and practice in this repository, Calculogic React App and MotionLab; records clarification proposals P1–P3 as draft assumptions, with no convention, registry or runtime change.
+
 ## 8) Maintenance note
 
 - When adding a new validator doc, classify it in this index using one of the authority labels above.
