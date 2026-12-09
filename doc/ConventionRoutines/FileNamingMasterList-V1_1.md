@@ -518,8 +518,12 @@ A perspective entry with `inheritsFrom` is a derived role: it takes its parent's
 
 1. **Base equals parent.** B equals the parent role's `agnosticCoreMeanings`.
 2. **Union.** The role's `agnosticCoreMeanings` equals B together with O.
-3. **Overlay adds.** O shares no meaning with B: an overlay contributes a meaning the base lacks, rather than restating one.
+3. **Overlay adds.** O is non-empty and shares no meaning with B: an overlay contributes at least one meaning the base lacks, rather than restating one.
 4. **Depth one.** The parent role does not itself declare `inheritsFrom`. This excludes chains and cycles, including a role inheriting from itself.
+
+A derived role declares `baseMeanings`, `overlayMeanings` and `agnosticCoreMeanings`. Roles without `inheritsFrom` are not subject to these rules.
+
+Depth one is a deliberate bound of the current model, not a claim that deeper inheritance is semantically invalid. It keeps inheritance resolution non-recursive and Custom validation simple, which the current derived roles need. A future reasoning need could justify deeper inheritance through a deliberate revision of this section.
 
 These rules describe registry validity for every resolved set, Builtin or Custom.
 
@@ -530,7 +534,7 @@ Current derived roles:
 | `build-style` | `concern-core` / `build` | `structure` | `presentation` |
 | `results-style` | `concern-core` / `results` | `output` | `presentation` |
 
-**Enforcement at this revision.** Naming's registry-set validation (`validateNamingRegistrySet`), which the registry lifecycle runs for every registry root, checks that meaning lists name declared meanings and that `inheritsFrom` names an existing role. It does not yet check rules 1–4 (see Documentation debt below).
+**Enforcement.** Naming's registry-set validation (`validateNamingRegistrySet`), which the registry lifecycle runs for every registry root, enforces rules 1–4 together with the meaning and parent references (calculogic-validator#197). A Custom set that breaks a rule is reported as an invalid Custom issue. While it is inactive it never blocks a run. While it is active, runs are blocked until it is repaired or the Builtin set is selected. Lifecycle edits stay possible, because an edit is refused only for failures it introduces.
 
 #### Semantic authority and synchronization
 
@@ -564,7 +568,6 @@ Synchronization:
 Documentation debt and open reconciliation items (at this revision):
 
 - Legacy exceptions to the eligibility gate: every role that the Builtin registry admits and that appears here only under Planned role lanes or Optional / Future Roles, without an entry in Role Semantics Definitions.
-- Inheritance rules: Naming registry-set validation does not yet enforce rules 1–4 of [Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance). The Builtin data satisfies them (calculogic-validator#197).
 - Role registry alignment (resolved): the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
 
 #### Validator taxonomy compatibility (naming slice)
