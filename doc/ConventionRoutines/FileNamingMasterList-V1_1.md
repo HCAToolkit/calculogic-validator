@@ -507,6 +507,7 @@ Notes:
 - `behavior` covers computation because computation and behavior both describe what an artifact does, rather than what it contains, declares, delivers or presents.
 - `output` covers both preparing derived information and delivering it, including surfacing it through an output surface such as a rendered readout.
 - `presentation` is the treatment of something being surfaced. It is broader than visual styling: console formatting and accessible formatting are also `presentation`.
+- Role entries use "presenting" in its everyday sense. When the `results` entry speaks of presenting readouts, it means delivering them through an output surface, which is `output`. Three aspects stay distinct: output preparation and output presentation are owned by `results` (`output`), and presentation styling by `results-style` (its `presentation` overlay).
 
 **Ownership.** The meanings and the role meaning assignments are owned by the Naming slice: both registries are Naming inventory registries. Another slice that needs them reaches them through a declared bridge (`registry-lifecycle-builtin-custom.spec.md`, §9.4). None exists at this revision.
 
@@ -568,6 +569,7 @@ Synchronization:
 Documentation debt and open reconciliation items (at this revision):
 
 - Legacy exceptions to the eligibility gate: every role that the Builtin registry admits and that appears here only under Planned role lanes or Optional / Future Roles, without an entry in Role Semantics Definitions.
+- Role registry summaries: the Builtin roles registry's `definition` fields for `logic` and `results` are implied by their entries but incomplete: they do not name computation and readout presentation. A data-only alignment follows (calculogic-validator#201).
 - Role registry alignment (resolved): the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
 
 #### Validator taxonomy compatibility (naming slice)
@@ -606,6 +608,7 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
 - **Non-goals / misuse examples:**
   - not top-level placement/orchestration across sibling sections, or assembly of a unit's parts (use `host`)
   - not generic integration glue (use `wiring`)
+  - not the derived readouts supplied within its structure (use `results`)
 - **Category:** `concern-core`
 - **Status:** `active`
 
@@ -617,13 +620,13 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
   - algorithmic processing and decision-making
   - event handling and interaction behavior
   - state transitions and lifecycle behavior
-  - local behavior orchestration
+  - local behavior orchestration: sequencing behavior within an implementation (arranging the parts that form a unit is `host` coordination)
 - **Non-goals / misuse examples:**
   - not static reference/config payloads (use `knowledge`)
   - not contract-boundary parsing/shape guard files (use `contracts`)
   - not composition of a unit's parts (use `host`) or integration glue between modules (use `wiring`)
   - not result-layer preparation of computed outputs for their consumers (use `results`); computing those outputs is `logic`
-- **Boundary note:** classification follows the file's primary responsibility, not its implementation shape. Whether the implementation is pure or stateful, synchronous or asynchronous, does not decide the role. Computation and behavior share this role and one agnostic core meaning, `behavior` ([Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set)). Parsing or guarding the terms of a cross-participant agreement belongs to `contracts`; other parsing is `logic`.
+- **Boundary note:** classification follows the file's primary responsibility, not its implementation shape. Whether the implementation is pure or stateful, synchronous or asynchronous, does not decide the role. Computation and behavior share this role and one agnostic core meaning, `behavior` ([Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set)). Parsing or guarding the terms of a cross-participant agreement belongs to `contracts`. Other parsing may belong to `logic` when computational or behavioral implementation is the primary responsibility.
 - **Category:** `concern-core`
 - **Status:** `active`
 
@@ -659,7 +662,7 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
 
 - **Meaning:** style/layout rules paired to build concern structure.
 - **Purpose / use-cases:**
-  - visual/layout styling for build concern outputs
+  - visual and layout styling of build concern structure
   - build concern style partner files
 - **Non-goals / misuse examples:**
   - not results concern output styling (use `results-style`)
@@ -671,11 +674,12 @@ Each role below has an explicit deterministic definition: meaning, purpose/use-c
 
 - **Meaning:** style/layout rules paired to results concern outputs.
 - **Purpose / use-cases:**
-  - visual presentation of results concern output
+  - visual and formatting treatment of results concern output
   - result-specific display styling
 - **Non-goals / misuse examples:**
   - not build concern layout/style files (use `build-style`)
   - not data shaping or behavior logic (use `results` / `logic`)
+  - not rendering or composing the readouts themselves (use `results`)
 - **Category:** `concern-style`
 - **Status:** `active`
 
@@ -999,6 +1003,7 @@ Defines local UI structure/content construction for a specific section/component
 
 - the file’s main job is arranging multiple sibling sections (use `host`)
 - the file is mostly shared integration/wiring (use `wiring`)
+- the file supplies derived readouts within a region's structure (use `results`)
 
 #### `build-style`
 
@@ -1067,7 +1072,7 @@ Defines preparation and presentation of derived outputs and readouts. Meaning: s
 #### `results-style`
 
 **Purpose:**  
-Defines style concerns for results-layer presentation.
+Defines style concerns for the visual treatment of results-layer output.
 
 **Use when:**
 
@@ -1493,7 +1498,7 @@ This section is guidance only (not a hard validation rule unless explicitly prom
 
 - `*.build.tsx`
   - UI build/render composition for a semantic surface/component
-  - primarily presentation assembly (not deep behavior logic)
+  - primarily structure assembly: regions, anchors and local content (not deep behavior logic, and not derived readouts, which are `results`)
 
 - `*.build-style.css` or `*.build-style.module.css`
   - default style formats for build-layer style concerns
@@ -1502,7 +1507,7 @@ This section is guidance only (not a hard validation rule unless explicitly prom
 
 - `*.logic.ts`
   - computation and transformations (pure or stateful), algorithms, state transforms, reducers, selectors, behavioral helpers
-  - parsing other than contract-boundary parsing and shape guards (those are `contracts`)
+  - parsing whose primary responsibility is computational or behavioral (contract-boundary parsing and shape guards are `contracts`)
   - avoid UI rendering concerns where possible
 
 - `*.contracts.ts`
@@ -1520,7 +1525,7 @@ This section is guidance only (not a hard validation rule unless explicitly prom
   - not the computation behind the values (`logic`)
 
 - `*.results-style.css` or `*.results-style.module.css`
-  - default style formats for results-layer presentation
+  - default style formats for results-layer styling
   - prefer CSS / CSS Modules unless a documented subsystem pattern requires otherwise
   - `.module.css` indicates CSS Modules format (tooling-scoped CSS), not a Calculogic role
 
