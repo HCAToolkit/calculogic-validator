@@ -159,7 +159,7 @@
     {
       "role": "logic",
       "status": "active",
-      "definition": "Role for behavior, state, decisions, and response."
+      "definition": "Role for computational or behavioral implementation: computation, transformation, behavior, state, decisions, and response."
     },
     {
       "role": "logging",
@@ -234,7 +234,7 @@
     {
       "role": "results",
       "status": "active",
-      "definition": "Role for output shaping and consumer-ready result modeling."
+      "definition": "Role for preparing and presenting derived outputs and readouts for their consumers."
     },
     {
       "role": "results-style",

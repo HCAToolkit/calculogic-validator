@@ -569,7 +569,6 @@ Synchronization:
 Documentation debt and open reconciliation items (at this revision):
 
 - Legacy exceptions to the eligibility gate: every role that the Builtin registry admits and that appears here only under Planned role lanes or Optional / Future Roles, without an entry in Role Semantics Definitions.
-- Role registry summaries: the Builtin roles registry's `definition` fields for `logic` and `results` are implied by their entries but incomplete: they do not name computation and readout presentation. A data-only alignment follows (calculogic-validator#201).
 - Role registry alignment (resolved): the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
 
 #### Validator taxonomy compatibility (naming slice)
