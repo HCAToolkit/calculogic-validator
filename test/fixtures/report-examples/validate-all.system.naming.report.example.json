@@ -11,7 +11,7 @@
     "customDiffers": false,
     "orphanRegistries": [],
     "customIssues": [],
-    "resolvedSetDigest": "4d760614f0f270c3dd3a97dfbb92f4f629fc8673c6e863b6e3cb045c95581679",
+    "resolvedSetDigest": "e987e56859dbd7791d2a5d1216df23501ca2f8aedafcd141a97e57f3741930bb",
     "bridgeCompatibility": {
       "set": "builtin",
       "bridges": [
@@ -153,7 +153,7 @@
           },
           "naming/roles": {
             "source": "builtin",
-            "digest": "27cbb9ccf0807491c1ef4a189ac7c37d96e85d96000c2a78a0d72d617689fc39"
+            "digest": "9c27cb259e48fad5885a0c5e0fef48ec7df4faf7ec9ae5cccf790041fe7baa6e"
           },
           "naming/special-cases": {
             "source": "builtin",
