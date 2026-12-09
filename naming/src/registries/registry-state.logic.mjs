@@ -605,6 +605,58 @@ const validateCategoryRolePerspectiveReferences = ({ registryRoot }) => {
       }
     });
   }
+
+  validateCategoryRolePerspectiveInheritance({ rolesByCategory, fail });
+};
+
+const meaningSetOf = (values) => new Set(Array.isArray(values) ? values : []);
+const sameMeaningSet = (left, right) => left.size === right.size && [...left].every((meaning) => right.has(meaning));
+const formatMeaningSet = (meanings) => `[${[...meanings].sort().join(', ')}]`;
+
+// Style inheritance (FileNamingMasterList-V1_1.md, "Role meaning assignments and style inheritance"):
+// a derived role takes its parent's meanings as its base and adds a non-empty overlay. Meaning lists
+// compare as sets. Depth one is a deliberate bound of the current model, not a claim that deeper
+// inheritance is semantically invalid: it keeps resolution non-recursive and excludes cycles,
+// including a role inheriting from itself. Runs after every `inheritsFrom` names an existing role.
+const validateCategoryRolePerspectiveInheritance = ({ rolesByCategory, fail }) => {
+  for (const [category, entries] of Object.entries(rolesByCategory)) {
+    (Array.isArray(entries) ? entries : []).forEach((entry, index) => {
+      const parentRef = entry?.inheritsFrom;
+      if (parentRef === undefined) {
+        return;
+      }
+
+      const label = `rolesByCategory.${category}[${index}] (${entry.role})`;
+      const parent = rolesByCategory[parentRef.category].find((candidate) => candidate?.role === parentRef.role);
+      if (parent.inheritsFrom !== undefined) {
+        fail(`${label}.inheritsFrom names ${parentRef.category}/${parentRef.role}, which itself declares inheritsFrom; inheritance is limited to depth one.`);
+      }
+
+      for (const field of ['agnosticCoreMeanings', 'baseMeanings', 'overlayMeanings']) {
+        if (entry[field] === undefined) {
+          fail(`${label} declares inheritsFrom and must declare ${field}.`);
+        }
+      }
+
+      const base = meaningSetOf(entry.baseMeanings);
+      const overlay = meaningSetOf(entry.overlayMeanings);
+      const parentMeanings = meaningSetOf(parent.agnosticCoreMeanings);
+      if (!sameMeaningSet(base, parentMeanings)) {
+        fail(`${label}.baseMeanings ${formatMeaningSet(base)} must equal the agnosticCoreMeanings of ${parentRef.category}/${parentRef.role} ${formatMeaningSet(parentMeanings)}.`);
+      }
+
+      const repeated = [...overlay].filter((meaning) => base.has(meaning));
+      if (repeated.length > 0) {
+        fail(`${label}.overlayMeanings must add meanings its base lacks; ${formatMeaningSet(repeated)} repeats baseMeanings.`);
+      }
+
+      const union = new Set([...base, ...overlay]);
+      const declared = meaningSetOf(entry.agnosticCoreMeanings);
+      if (!sameMeaningSet(declared, union)) {
+        fail(`${label}.agnosticCoreMeanings ${formatMeaningSet(declared)} must equal baseMeanings together with overlayMeanings ${formatMeaningSet(union)}.`);
+      }
+    });
+  }
 };
 
 // Root fields of each Naming registry besides `version`. Payload roots are closed: a loader ignores
