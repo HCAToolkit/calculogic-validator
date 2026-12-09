@@ -14,11 +14,12 @@ Relationships and evidence, representation granularity, deterministic reasoning 
 - **Questions and candidate slices** (§8) are Draft-Assumptions (`DocumentContentClassificationConvention-V1.md`). Each needs an owner decision and its own bounded slice. None is a proposed canonical change yet.
 
 **Main results:**
-- The configuration machinery is already applied outside UI code. Five Validator configurations, one React App configuration and one React App shell organize suites, scripts and a dev environment, and the Validator's own text calls one of them a "non-UI suite configuration". The canonical text still describes this case as a "rare" fallback (§4).
-- Practice for absent concerns and for files outside the six concerns has diverged into four forms. The NL skeleton states that its section numbers are "stable contracts" (§4).
-- A configuration's `cfg-id` already behaves as its stable identity: it survives a move between repositories and an extraction into a package, while files and NL paths change around it (§3). Identity of configured instances, clones and forks is documented only as intended model.
-- Some convention documents have one owner with pointer stubs elsewhere. Others exist as identical copies in two repositories, and the React App states that its install location "does not decide the conceptual ownership of the conventions" (§2).
-- Composition has three established mechanisms and several target-only ones (§5). The canonical nesting criterion depends on Build anchors, so it doesn't yet carry over to non-UI code.
+- Configurations outside UI code are observed practice. Five Validator configurations, one React App configuration and one React App shell organize suites, a script and a dev environment, and the Validator's own text calls one of them a "non-UI suite configuration". The canonical text covers a configuration without Build only as a "rare" fallback. One non-UI shell does declare a Build concern, so "non-UI" and "no Build" aren't the same thing (§4).
+- Absent concerns are represented in four forms. Only two of them keep the full 1–10 section structure, which CCS and the NL skeleton require (§4.2).
+- Configurations include host and contract files, which aren't among the six concerns. Concern, file role, hierarchical type and membership are separate dimensions (§4.3).
+- `cfg-id` is an observed stable identifier carrier: it was kept when NL documents moved between repositories and when part of the React App was extracted into a package (§3). Reading it as definition identity is a candidate interpretation, not an established contract.
+- Some convention documents have one owner with pointer stubs elsewhere. Others exist as identical copies in two repositories (§2).
+- The NL skeleton already gives configurations places to state interactions, dependencies, shared references and parent integration. What doesn't exist is a typed, domain-general relationship model (§5).
 - The #209 snapshot understated non-UI practice (Corrections).
 
 ## 1. Sources, revisions and authority
@@ -42,6 +43,10 @@ Every claim below carries one of the five classifications that #209 defines:
 
 A finding may hold several claims. Evidence is cited apart from its classification: a historical document cited for a [Target] claim isn't evidence of an [Implementation] claim.
 
+Two other kinds of label appear and are not claim classifications:
+- **Evidence status** of the source itself: Proposed and Deferred (the addressing contract's own status vocabulary), and historical (`ConfigurationArchitectureSummary.md`).
+- **Observed practice** versus **verified compliance**. This audit observes what documents and files do. Where it says whether a practice complies with a convention, it says so explicitly; otherwise compliance is not claimed.
+
 ## 2. Terminology and authority boundaries
 
 ### 2.1 Where each document is owned
@@ -58,7 +63,7 @@ A finding may hold several claims. Evidence is cited apart from its classificati
 
 Assessment:
 - Two ownership patterns coexist: single owner with pointers (CCS, CCPP, moved configurations), and identical copies (skeletons, NL-first workflow, CSCS). Copies can drift apart without either repository noticing. Nothing does that today [Implementation].
-- The React App `AGENTS.md` states that reading conventions from the installed package "describes where the documents are installed; it does not decide the conceptual ownership of the conventions, which is unchanged by this location". So who owns the conventions conceptually, as opposed to where they are packaged, is explicitly undecided [Unresolved]. #209 already records the overarching model's owner as Open.
+- The React App `AGENTS.md` states that reading conventions from the installed package "describes where the documents are installed; it does not decide the conceptual ownership of the conventions, which is unchanged by this location". So installation location doesn't establish ownership [Convention]. It doesn't make ownership undecided either: CCS and CCPP name their owner explicitly. Ownership has to be checked per document. For the identical copies, no document states an owner [Unresolved]. #209 separately records the owner of the overarching model as Open.
 - The pointer pattern is an established, consistent mechanism. It is the obvious candidate for the skeleton copies, but adopting it is a documentation-ownership decision for stage 6 [Unresolved].
 
 ### 2.2 Terms and their senses
@@ -92,15 +97,27 @@ Assessment:
 | **Physical artifact** | (outside §8; snapshot identity is Deferred) | File paths, `Source NL:` header paths, repository and package locations [Implementation] |
 | **Derived / provenance** | Relationship: "matching addresses never establish a relationship; a relationship is explicit" [Convention] | CCPP §3.7 provenance; NL split "provenance continuity"; adoption notes such as `cfg-validatorRunner`'s "adopted from … at `2738b32`" [Convention, Implementation]. Clone, fork, merge and "officialization" are intended only [Target, historical source] |
 
-Evidence that `cfg-id` already works as definition identity [Implementation]:
+Evidence that `cfg-id` is a stable identifier carrier across the migrations observed [Implementation]:
 - **Move between repositories.** `cfg-namingValidator`, `cfg-treeStructureAdvisor` and `cfg-validatorRunner` kept their ids when their NL documents moved from the React App to the Validator. The React App kept pointers under the same ids.
 - **Extraction into a package.** Code headers for `cfg-contentResolver` point to two different NL paths: `calculogic-doc-engine/doc/NL/cfg-contentResolver.md` (in `src/content/providers/docs.logic.ts`) and `doc/nl-doc-engine/cfg-contentResolver.md` (two other files). The id is the same; the physical artifact differs.
 - **One configuration, many documents.** `cfg-buildSurface` plans to split one NL document into several (`cfg-buildSurface-<semantic-slice>.md`) "while preserving section/provenance continuity". One definition would then have several representations.
 
 Assessment:
-- Definition identity has a working, consistently used carrier (`cfg-id`), but no canonical rule says it is the identity, how it is formed or where it is unique (repository, project, ecosystem) [Unresolved]. Two configurations in different repositories could today use the same id without any check noticing.
+- `cfg-id` is an observed stable identifier carrier. That it identifies the semantic definition is a candidate interpretation: the evidence shows the token was kept through these migrations, not what it identifies in every case or what rules govern it [Unresolved]. Two configurations in different repositories could today use the same id without any check noticing.
+- An identity contract has several dimensions. The evidence touches some of them and settles none:
+
+  | Dimension | Question | Evidence here |
+  |---|---|---|
+  | Identifier | What token names the configuration? | `cfg-id`, `shell-id` |
+  | Namespace | Within what scope is it unique? | None stated |
+  | Definition | What semantic unit does it identify? | Candidate: the configuration, independent of documents and files |
+  | Revision | How are changes to that definition represented? | `0.0 Version` sections, free text |
+  | Occurrence | Where does it appear? | NL documents, code headers, atomic comments; addressing occurrences are the addressing contract's |
+  | Provenance | What did it originate from? | Adoption and pointer notes, free text |
+
+  A later identity decision should keep these dimensions separable. Structural Addressing keeps authority over its own identity and occurrence contracts, including the Deferred persistence of identity across renames and moves.
 - The two lists of identity kinds are compatible. The addressing contract's list is narrower because it serves addressing. #209's "physical artifact" and "configured instance" kinds have no counterpart there, and they don't need one in an addressing contract. A cross-domain identity vocabulary would have to say which list is primary [Unresolved].
-- Configured instance identity (clones, forks, shared copies) depends on a Builder data model that doesn't exist. Defining it now would mean designing from the historical summary alone. Leave it as Target until there is implementation pressure. This matches #209's caution that the future code-to-JSON capability should not dictate the model.
+- Configured instance identity is a conceptual distinction that doesn't depend on the Builder: a configuration used, cloned or shared in another place is not the same thing as its definition. Only the detailed lifecycle (clone, fork, merge, officialization) depends on a Builder data model that doesn't exist, and can wait. Designing that lifecycle now would rest on the historical summary alone. This matches #209's caution that the future code-to-JSON capability should not dictate the model.
 
 ## 4. Configuration boundaries outside UI code
 
@@ -112,34 +129,51 @@ Assessment:
 | `cfg-linguisticFoundation` | Validator | Linguistic foundation module |
 | `cfg-namingValidator`, `cfg-treeStructureAdvisor`, `cfg-validatorRunner` | Validator | Validator suites and runner |
 | `cfg-validatorPinConsistency` | React App | A Node script (`scripts/validator-pin/`) |
-| `shell-devcontainerBaseline` | React App | The development container, with Build primitives such as `[3.3.1] "Devcontainer Image Baseline"` |
+| `shell-devcontainerBaseline` | React App | The development container. It declares a Build concern: Primitives `[3.3.1] "Devcontainer Image Baseline"`, `[3.3.2] "Post-create Tool Bootstrap"`, `[3.3.3] "Standalone Validator Checkout Bootstrap"`, and BuildStyle "Not applicable" |
 
-Source files carrying a configuration header: 56 of 308 Validator `.mjs` files, all from these five configurations [Implementation].
+Source files carrying a configuration header: 56 of 308 Validator `.mjs` files, all from these five configurations. The 56 files with atomic comments are, counted separately, the same 56 files (§10) [Implementation].
 
 The canonical text covers this case only as a fallback. CCS "Structure Source and Fallbacks" (line 52): "Fallback (rare): if a configuration has no Build (e.g. a pure data concern), use the highest present non-style concern as the mental ordering source (Logic → Knowledge → Results)" [Convention].
 
-Assessment: non-UI configurations are established practice in two repositories, and the fallback is how they work. The word "rare" no longer describes practice, and the fallback gives only an ordering source. It doesn't say how a non-UI configuration declares its boundary, its absent concerns or its non-concern files [Unresolved]. MotionLab `AGENTS.md` §5 calls operationalizing the machinery in other domains "open". That remains true canonically, but there is precedent to build on.
+Assessment:
+- Non-UI configurations are observed practice in two repositories. Whether each one follows the fallback was not verified: none of their documents says it uses the fallback's ordering source.
+- "Non-UI" doesn't mean "no Build". `shell-devcontainerBaseline` expresses the structure of a dev environment as Build Primitives. `cfg-registryLifecycle` declares no Build. So the open question is wider than the fallback: in a non-UI domain, is structure represented by Build, by another concern, by a file role such as `host` or `wiring`, or by a separate structural model [Unresolved]? This should be investigated before any non-UI profile replaces the "rare" fallback.
+- The fallback gives an ordering source only. It doesn't say how a non-UI configuration declares its boundary, its absent concerns or its files outside the six concerns [Unresolved]. MotionLab `AGENTS.md` §5 calls operationalizing the machinery in other domains "open". That remains true canonically, but there is precedent to study first.
 
 ### 4.2 Absent concerns: four forms
 
-The skeleton states: "Section numbers (1–10) and concern ordering are considered stable contracts" [Convention].
+Two canonical statements apply [Convention]:
+- The skeleton: "Section numbers (1–10) and concern ordering are considered stable contracts."
+- CCS (line 11): the canonical section layout and numbering "is defined in `General-NL-Skeletons.md` and every configuration or shell document must follow it exactly."
 
-| Form | Where |
-|---|---|
-| Section kept, text "Not present." | `cfg-linguisticFoundation` §3, §4, §8 |
-| Section kept, "Not applicable", with a reason and a pointer to §1.4 | `cfg-registryLifecycle` §3, §4, §8 |
-| Section omitted; numbering keeps its gaps (§5, §6, §7, §9) | `cfg-validatorPinConsistency` |
-| Skeleton not followed: a contract-style outline (Purpose, Inputs, Contract, Deferred Behavior) | `cfg-namingValidator`, `cfg-treeStructureAdvisor`, `cfg-validatorRunner`. `cfg-validatorRunner` says it is "supporting implementation guidance … not the canonical contract source" |
+| Form | Where | Numbers of remaining sections preserved | Full 1–10 structure kept |
+|---|---|---|---|
+| Section kept, text "Not present." | `cfg-linguisticFoundation` §3, §4, §8 | Yes | Yes |
+| Section kept, "Not applicable", with a reason and a pointer to §1.4 | `cfg-registryLifecycle` §3, §4, §8 | Yes | Yes |
+| Section omitted; the remaining sections keep their numbers (§5, §6, §7, §9) | `cfg-validatorPinConsistency` | Yes | No |
+| Contract-style outline (Purpose, Inputs, Contract, Deferred Behavior) | `cfg-namingValidator`, `cfg-treeStructureAdvisor`, `cfg-validatorRunner`. `cfg-validatorRunner` says it is "supporting implementation guidance … not the canonical contract source" | No | No |
 
 Assessment:
-- The first three forms all keep numbers stable, so all three are consistent with the "stable contracts" sentence. They differ only in whether the absence is visible and explained. The fourth form is a different document type that shares the `cfg-` prefix [Implementation].
-- Whether every `cfg-` document must follow the skeleton, or whether a contract-style supporting document is a separate, legitimate document type, is open [Unresolved]. It bears on identity: two document types under one id prefix make "the NL document of a configuration" ambiguous.
+- Preserving the numbers of the remaining sections is not the same as following the complete 1–10 structure. The first two forms keep the structure. The third keeps numbering but not the structure; whether omission is a permitted variation or a departure from the template is not established, and this audit does not decide it [Unresolved].
+- The fourth form raises a separate applicability question: whether every `cfg-` document must follow the skeleton, or whether a contract-style supporting document is a different document type [Unresolved]. It bears on identity: two document types under one id prefix make "the NL document of a configuration" ambiguous.
+- Practice is recorded here as observed. It doesn't establish an exception to the canonical template.
 
 ### 4.3 Files outside the six concerns
 
 - `cfg-registryLifecycle` maps `registry-lifecycle.contracts.mjs` to §6.3 (Knowledge) in its Assembly [Implementation].
 - `cfg-validatorPinConsistency` lists `check-validator-pin.host.mjs` ("CLI host") and `validator-pin-inputs.host.mjs` ("input host") in its §9 Assembly beside its Logic and Knowledge files. No concern section owns them [Implementation].
-- #192 Finding C (`host`, `wiring` and `logic`) already treats the role boundary. The open part here is the configuration-side question: whether host and contract files belong to a configuration through a concern, through the Assembly section only, or through a relationship to another configuration [Unresolved]. This is where stages 2 and 3 meet.
+- #192 Finding C (`host`, `wiring` and `logic`) already treats the role boundary.
+
+Assessment: these files take part in a configuration without being one of its six concerns. That keeps four organizing dimensions apart, which are related but not interchangeable:
+
+| Dimension | Question | Owner today |
+|---|---|---|
+| Concern | What kind of responsibility is expressed? | CCS |
+| File role | What responsibility does this artifact primarily own? | `FileNamingMasterList-V1_1.md` |
+| Hierarchical type | How is an atomic component encapsulated? | General NL Skeletons |
+| Membership | How does an artifact or component participate in a configuration? | Not defined. Expressed only through Assembly sections (§9) and code headers |
+
+A contract file can belong to a configuration without `contracts` becoming a seventh concern, and a host can assemble a configuration without being one of its atomic components. How membership is expressed is open [Unresolved], and is where stages 2 and 3 meet.
 
 ## 5. Composition
 
@@ -153,11 +187,12 @@ Assessment:
 | **One configuration across several documents** (Build Surface NL split) | [Implementation, planned] | A representation split, not composition. Mentioned to keep the two apart |
 | **Project-level bundles** (`src/projects/<projectId>/Project.build.tsx`) and per-configuration folders (`src/configs/<configId>/`) | [Target] | Neither folder exists in the React App |
 | **Shareable configurations, clones, recommended companions** | [Owner], [Target, historical source] | Owner-stated in #209 and in the React App summary ("sharing, cloning, and officialization"). Nothing implemented |
+| **Relationship sections in the NL skeleton** | [Convention] | §1.3 interactions with other configurations ("It interacts with other configurations by […]"), §2.3 Dependencies, §6.3 Shared / Global Reference, §9.3 Integration (parent integration pattern). Natural-language fields, not typed |
 | **Explicit relationships** | [Convention] | Addressing contract §8: "matching addresses never establish a relationship; a relationship is explicit" |
 
 Assessment:
 - The canonical nesting criterion is UI-specific because it is defined through anchors. The promotion criterion (structure, reuse, lifecycle) is domain-general. For non-UI code there is no canonical way to say that one configuration is part of another, so the decomposition in the #209 reference scenario (the MediaPipe script as three configurations) can't yet be stated in convention terms. That reading stays owner-inspired and illustrative.
-- The established mechanisms describe ownership and placement. None describes a relationship between two configurations (uses, requires, recommends). Relationships are the subject of stage 3, and the addressing contract already requires them to be explicit.
+- Relationships between configurations already have places in the skeleton: interactions (§1.3), dependencies (§2.3), shared references (§6.3) and parent integration (§9.3). They are natural-language documentation fields. The gap is an established, typed, domain-general relationship model (uses, requires, recommends, part of), not the absence of any way to express relationships [Unresolved]. Stage 3 starts from these sections as evidence. The addressing contract already requires relationships to be explicit.
 - "Shared" appears in three different senses that should stay apart: a shared definition (one owner, many consumers: the pointer and stub pattern), a project-global atom, and a user-shared configured instance (the Builder vision).
 
 ## 6. Granularity already varies (recorded for stage 4)
@@ -166,7 +201,7 @@ Assessment:
 |---|---|---|
 | Files with atomic comments | 56 of 308 `.mjs` | 23 files (`src/`, `scripts/`) |
 | Type field of atomic comments | Primitive 116, Derived 37, Workflow 29, Container 27, Knowledge 2. Subcontainer 0 | Primitive 114, Container 22, Subcontainer 22, Variation 2 |
-| File-level header only | — | `cfg-validatorPinConsistency` script files |
+| No `Configuration:` header and no atomic comments; a free-form opening comment names the NL contract (`// Contract: doc/nl-config/cfg-validatorPinConsistency.md.`) | — | `cfg-validatorPinConsistency` script files |
 
 In the Validator, 68 of 211 atomic comments put a role or concern label in the hierarchical-type field. In the React App, all but 2 use a hierarchical type. CCPP §3.3.1 already records the role-label practice without judging it, so this audit only measures it [Implementation].
 
@@ -175,31 +210,32 @@ In the Validator, 68 of 211 atomic comments put a role or concern label in the h
 | Topic | Validator conventions | Addressing contract | React App | MotionLab | #209 owner philosophy |
 |---|---|---|---|---|---|
 | Configuration is semantic | yes | — | yes; also the blueprint sense | yes, attributed to the owner | yes, for any code |
-| Non-UI configurations | "rare" fallback | — | in practice (script, dev environment) | none; "open" | central |
+| Non-UI configurations | "rare" fallback for no Build | — | observed (script, dev environment with Build) | no formally declared NL configurations; "open" | central |
 | Definition identity | `cfg-id` in templates | entity reference; persistence Deferred | `cfg-id` survives moves | — | — |
 | Instance identity | — | — | intended (clones, forks) | — | shareable configurations |
 | Composition | nesting through anchors | relationships explicit | intended sharing | — | companions, relationships |
 
 ## 8. Where further investigation or a convention decision is warranted
 
-Draft-Assumptions. Each would be its own issue or slice under #209, and none changes anything until the owner decides.
+Draft-Assumptions: investigation outputs, not approved convention changes. Each would be its own issue or slice under #209, and none changes anything until the owner decides. The order is the recommended one.
 
-1. **Configuration identity rule.** State that `cfg-id`/`shell-id` is definition identity, how ids are formed and the scope in which they must be unique. The evidence in §3 supports this, and it is small. Highest return: later stages (relationships, addressing) need something stable to point at.
-2. **Non-UI configuration profile.** Replace "Fallback (rare)" with a description of the established practice: which concerns apply, one form for absent concerns (§4.2), and where host and contract files belong (§4.3). Depends on #192 Finding C.
-3. **`cfg-` document types.** Decide whether contract-style supporting documents are a separate document type, and whether they keep the `cfg-` prefix.
-4. **Skeleton ownership.** Decide whether the skeleton, NL-first workflow and CSCS follow the pointer pattern used for CCS and CCPP, or stay copies with a sync check (stage 6).
-5. **Composition beyond anchors.** A domain-general form of the nested/sibling distinction. Should follow stage 3, because "part of" is a relationship.
-6. **Skeleton header fields.** Decide what `Project`, `Type` and `Scope` mean outside the form-builder framing, or whether they stay optional.
+1. **Stage 3, relationships and evidence (read-only).** Membership (§4.3), dependency, composition and ownership, and declared versus derived relationships. Starts from the skeleton's relationship sections (§5) and uses the existing identifiers as they are, without formalizing their semantics first.
+2. **Stage 4, representation granularity (read-only).** What each consumer needs represented.
+3. **Bounded configuration identity decision.** Informed by stages 3 and 4, and keeping the dimensions in §3 separable. Not a prerequisite for continuing the investigation.
+4. **Non-UI applicability.** How Build, other concerns, file roles and membership express structure outside UI code (§4.1, §4.3), and which absent-concern form the template requires (§4.2). Reuse existing mechanisms rather than define a parallel model. Depends on #192 Finding C.
+5. **`cfg-` document types.** Whether contract-style supporting documents are a separate document type, and whether they keep the `cfg-` prefix.
+6. **Ownership of the copied documents.** Whether the skeleton, NL-first workflow and CSCS follow the pointer pattern used for CCS and CCPP, or stay copies with a sync check (stage 6).
+7. **Skeleton header fields.** What `Project`, `Type` and `Scope` mean outside the form-builder framing, or whether they stay optional.
 
-Not warranted yet: configured instance identity, clones and sharing (Target only; no data model to anchor them), and any code-to-JSON requirement.
+Not warranted yet: the detailed lifecycle of configured instances (clones, forks, sharing), and any code-to-JSON requirement.
 
 ## 9. Not covered
 
-- Stage 3, relationships and evidence: kinds of relationships, and the difference between relationships authored by a developer and those discoverable through parsing and binding resolution.
+- Stage 3, relationships and evidence: kinds of relationships, membership, and the difference between relationships authored by a developer and those discoverable through parsing and binding resolution.
 - Stage 4, representation granularity, beyond the counts in §6.
 - Stage 5, deterministic reasoning and addressing: `code-file` and `nl-document` profiles, CCPP marker mapping.
 - Stage 6, documentation ownership and interoperability, beyond §2.1.
-- MotionLab beyond its `AGENTS.md` statements: it has no configurations, so it contributes owner philosophy and consumer questions, not practice.
+- MotionLab beyond its `AGENTS.md` statements. It has no formally declared NL configurations under the current machinery, so it contributes owner philosophy and consumer questions, not documented practice. Its code can still be read semantically as configurations; that reading is stage 3–4 material.
 
 ## 10. Verification
 
@@ -209,13 +245,16 @@ Commands run from each repository root at the revisions in §1.
 # Validator: configuration headers and atomic comments in source
 D="src naming tree structural-addressing linguistic-foundation bin scripts"
 find $D -name '*.mjs' | wc -l                                                     # 308
-grep -rlE '^ \* Configuration: cfg-|^// Configuration: cfg-' $D --include=*.mjs | wc -l   # 56
-grep -rhoE '// \[[0-9.]+\] cfg-[A-Za-z]+ · [A-Za-z]+' $D --include=*.mjs | awk -F'· ' '{print $2}' | sort | uniq -c
+grep -rlE '^ \* Configuration: cfg-|^// Configuration: cfg-' $D --include=*.mjs | sort > headers.txt     # 56 files with a configuration header
+grep -rlE '\[[0-9]+(\.[0-9]+)+\] cfg-[A-Za-z]+ ·' $D --include=*.mjs | sort > atomic.txt                # 56 files with atomic comments
+comm -3 headers.txt atomic.txt                                                    # empty: the same 56 files
+grep -rhoE '\[[0-9.]+\] cfg-[A-Za-z]+ · [A-Za-z]+' $D --include=*.mjs | awk -F'· ' '{print $2}' | sort | uniq -c   # 211 comments
 ```
 
 ```bash
 # React App: the same counts over src/ and scripts/
 grep -rlE '\[[0-9]+(\.[0-9]+)+\] (cfg|shell)-' src scripts | wc -l                 # 23
+grep -rlE 'Configuration: (cfg|shell)-' scripts                                   # none: the pin scripts carry no configuration header
 grep -rhoE '\[[0-9.]+\] (cfg|shell)-[A-Za-z]+ · [A-Za-z]+' src scripts | awk -F'· ' '{print $2}' | sort | uniq -c
 grep -rn 'Source NL:' src | grep cfg-contentResolver
 ```
@@ -225,7 +264,7 @@ grep -rn 'Source NL:' src | grep cfg-contentResolver
 for f in CCS.md CCPP.md CSCS.md General-NL-Skeletons.md NL-First-Workflow.md; do diff -q V/doc/ConventionRoutines/$f R/doc/ConventionRoutines/$f; done
 ```
 
-Section outlines (§4.2) were read with `grep -nE '^## ' <document>`. Quoted text was checked against the files at the listed revisions.
+Section outlines (§4.2) were read with `grep -nE '^## ' <document>`. Quoted text was checked against the files at the listed revisions. Revised after review: identity wording and dimensions (§3), non-UI Build (§4.1), template compliance (§4.2), membership (§4.3), existing relationship sections (§5), MotionLab wording, evidence status labels (§1), and the order of §8.
 
 ## Corrections
 
