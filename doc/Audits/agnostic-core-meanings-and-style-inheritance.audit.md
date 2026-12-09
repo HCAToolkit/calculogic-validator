@@ -152,3 +152,18 @@ Steps 4 (loader compatibility) and 5 (runtime migration) are not needed, because
 - Changing any role's meaning list
 - Role entries (#198–#200) beyond removing their "#197 is open" pointers once decided
 - Consumer changes, including MotionLab's naming migration, which stays deferred
+
+## Corrections
+
+**2026-12-08** (independent review of #202). The recommendations above remain draft assumptions. Their governing form is the agnostic core meanings section of `FileNamingMasterList-V1_1.md`.
+
+- **R1 rationale.** The `mapper` assignment (§3.1) is evidence of classification practice, not semantic authority. The governing reason computation belongs within `behavior` is that both describe what an artifact does, rather than what it contains, declares, delivers or presents.
+- **Runtime impact (§4).** "No runtime risk" overstated the finding. No runtime consumer reasons with meanings, but registry changes still affect:
+  - registry digests and provenance (a definition edit changes the `agnostic-core-meanings` digest)
+  - baseline and migration records
+  - lifecycle health and compatibility checks
+  - Custom registry compatibility
+- **R3 enforcement (§3.3, §6).** Shape tests over the Builtin registry would show only that the bundled data complies. Naming's registry-set validation (`validateNamingRegistrySet`) is the single entry point that the registry lifecycle runs for every registry root, Builtin and Custom. Enforcing the overlay rules for all registries therefore belongs there, not in Builtin-only tests.
+  - Meaning lists are declared set-like in the Naming registry inventory, so the rules compare them as sets.
+  - Nothing currently prevents inheritance chains or cycles: a role inheriting from itself passes validation. The governing text adds a depth-one rule.
+  - Enforcement would make a non-conforming Custom set invalid. That compatibility effect is assessed in the enforcement slice.
