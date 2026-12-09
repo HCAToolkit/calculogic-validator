@@ -564,7 +564,6 @@ Synchronization:
 Documentation debt and open reconciliation items (at this revision):
 
 - Legacy exceptions to the eligibility gate: every role that the Builtin registry admits and that appears here only under Planned role lanes or Optional / Future Roles, without an entry in Role Semantics Definitions.
-- Agnostic core meaning definitions: the Builtin agnostic-core-meanings registry's `definition` fields for `structure`, `behavior`, `output` and `presentation` predate [Agnostic Core Meanings](#agnostic-core-meanings-deterministic-set). This is an approved semantic decision not yet implemented in the registry (calculogic-validator#197).
 - Inheritance rules: Naming registry-set validation does not yet enforce rules 1–4 of [Role meaning assignments and style inheritance](#role-meaning-assignments-and-style-inheritance). The Builtin data satisfies them (calculogic-validator#197).
 - Role registry alignment (resolved): the Builtin registry places `host` under `architecture-support`, and its `definition` fields for `host`, `build`, `contracts` and `healthcheck` summarize the entries below (calculogic-validator#162, B3).
 
