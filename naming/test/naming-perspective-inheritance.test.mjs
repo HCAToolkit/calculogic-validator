@@ -11,6 +11,11 @@ import { assessCustomRegistrySet } from '../../src/core/registry-lifecycle/regis
 import { initCustomRegistrySet } from '../../src/core/registry-lifecycle/registry-lifecycle-init.logic.mjs';
 import { resolveActiveRegistrySet } from '../../src/core/registry-lifecycle/registry-lifecycle-resolution.logic.mjs';
 import { useRegistrySet } from '../../src/core/registry-lifecycle/registry-lifecycle-use.logic.mjs';
+import { buildRegistryLifecycleStatus } from '../../src/core/registry-lifecycle/registry-lifecycle-status.logic.mjs';
+import {
+  applyRegistryEditDocument,
+  checkRegistryEditDocument,
+} from '../../src/core/registry-lifecycle/registry-lifecycle-edit.logic.mjs';
 import {
   introducedSliceFailures,
   serializeRegistryPayload,
@@ -211,7 +216,7 @@ test('an inactive invalid Custom set never blocks a run; selecting it is refused
   });
 });
 
-test('an invalid Custom set stays repairable: a repair introduces no failure, and neither does an unrelated edit', () => {
+test('failure comparison helper (introducedSliceFailures): a repair introduces no failure, and neither does an unrelated edit to an invalid set', () => {
   withBrokenCustomSet(({ paths, valid, broken }) => {
     const slice = REGISTRY_LIFECYCLE_SLICES.find((candidate) => candidate.sliceId === 'naming');
     const repair = new Map([[PERSPECTIVE_FILE, serializeRegistryPayload(valid)]]);
@@ -252,4 +257,93 @@ test('an active Custom set that a stricter release finds invalid blocks runs unt
   } finally {
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
   }
+});
+
+// Repair through the lifecycle `edit` operation (lifecycle spec §12.10), not only the failure
+// comparison helper. Naming validation stops at its first failure per registry, and `edit` refuses
+// a failure the final image reports that the current image did not. Repairing the reported failure
+// alone therefore exposes the next one, which `edit` reads as introduced. One edit document that
+// repairs every failure in the registry is applied atomically.
+const withLifecycleEdit = (breakPerspective, run) => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'naming-perspective-inheritance-edit-'));
+  const targetRoot = path.join(fixtureRoot, 'target');
+  fs.mkdirSync(targetRoot);
+  try {
+    initCustomRegistrySet({ targetRoot, validatorVersion: '0.0.0-test', slices: REGISTRY_LIFECYCLE_SLICES });
+    const paths = resolveRegistryLifecyclePaths({ targetRoot });
+    const customPerspective = path.join(paths.customRoot, 'naming', PERSPECTIVE_FILE);
+    const valid = readJson(customPerspective);
+    const broken = structuredClone(valid);
+    breakPerspective(broken);
+    fs.writeFileSync(customPerspective, serializeRegistryPayload(broken));
+
+    const digest = () =>
+      buildRegistryLifecycleStatus({ targetRoot }).registries.find((entry) => entry.registryId === PERSPECTIVE_ID).customDigest;
+    const restore = (category, role) => ({
+      op: 'change',
+      address: `rolesByCategory["${category}"][role="${role}"]`,
+      value: roleIn(valid, category, role),
+    });
+    const document = (operations) => ({
+      kind: 'calculogic-registry-edit',
+      schemaVersion: '1',
+      registries: [{ registryId: PERSPECTIVE_ID, basedOn: { customDigest: digest() }, operations }],
+    });
+    const check = (operations) => checkRegistryEditDocument({ document: document(operations), targetRoot });
+    const edit = (operations) => {
+      const doc = document(operations);
+      return applyRegistryEditDocument({ loadDocument: () => doc, targetRoot });
+    };
+    const perspectiveIssues = () =>
+      assessCustomRegistrySet({ paths }).customIssues.filter((issue) => issue.registryId === PERSPECTIVE_ID);
+    return run({ restore, check, edit, perspectiveIssues });
+  } finally {
+    fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+};
+
+const breakBothStyleOverlays = (payload) => {
+  roleIn(payload, 'concern-style', 'build-style').overlayMeanings = ['structure', 'presentation'];
+  resultsStyle(payload).overlayMeanings = ['output', 'presentation'];
+};
+
+test('edit: repairing only the reported inheritance failure exposes the masked one and is refused', () => {
+  withLifecycleEdit(breakBothStyleOverlays, ({ restore, check, perspectiveIssues }) => {
+    // Validation reaches build-style first, so only its failure is reported.
+    assert.match(perspectiveIssues()[0].detail, /\(build-style\)\.overlayMeanings must add meanings/u);
+    const result = check([restore('concern-style', 'build-style')]);
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.problems.map((item) => item.problem), ['invalid-result']);
+    assert.match(result.problems[0].detail, /\(results-style\)\.overlayMeanings must add meanings/u);
+  });
+});
+
+test('edit: repairing only the masked failure is accepted, and the reported failure remains', () => {
+  withLifecycleEdit(breakBothStyleOverlays, ({ restore, edit, perspectiveIssues }) => {
+    assert.deepEqual(edit([restore('concern-style', 'results-style')]).applied, [PERSPECTIVE_ID]);
+    assert.match(perspectiveIssues()[0].detail, /\(build-style\)\.overlayMeanings must add meanings/u);
+  });
+});
+
+test('edit: one document repairing every inheritance failure is applied and leaves the set valid', () => {
+  withLifecycleEdit(breakBothStyleOverlays, ({ restore, edit, perspectiveIssues }) => {
+    const result = edit([restore('concern-style', 'build-style'), restore('concern-style', 'results-style')]);
+    assert.deepEqual(result.applied, [PERSPECTIVE_ID]);
+    assert.deepEqual(perspectiveIssues(), []);
+  });
+});
+
+test('edit: the masking predates inheritance enforcement (two unknown meanings, a pre-existing rule)', () => {
+  withLifecycleEdit(
+    (payload) => {
+      roleIn(payload, 'concern-core', 'build').agnosticCoreMeanings = ['not-a-meaning'];
+      roleIn(payload, 'concern-core', 'logic').agnosticCoreMeanings = ['not-a-meaning'];
+    },
+    ({ restore, check }) => {
+      const partial = check([restore('concern-core', 'build')]);
+      assert.equal(partial.valid, false);
+      assert.match(partial.problems[0].detail, /concern-core\[2\]\.agnosticCoreMeanings must be a non-empty array/u);
+      assert.equal(check([restore('concern-core', 'build'), restore('concern-core', 'logic')]).valid, true);
+    },
+  );
 });
