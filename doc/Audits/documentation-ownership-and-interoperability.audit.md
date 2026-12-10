@@ -19,7 +19,7 @@ It asks four questions of existing evidence:
 **Main results:**
 - **Ownership has several separable dimensions, and today's claims address different ones.** Semantic ownership, physical storage, implementation, distribution, versioning, consumption and enforcement are distinct (§2). The Validator's own `AGENTS.md` and `README.md` claim authority for **Validator implementation and package/development documentation**. The claim that the Validator owns **the conventions' meaning** is made by the React App's pointer stubs ("validator-owned"), by MotionLab's `AGENTS.md` and by #209 distinction 6. No explicit owner statement was found in eight of the nine general convention documents examined. The ninth, the naming master list, names "Calculogic Architecture / Repo Naming Contract" (§3).
 - **"Calculogic Architecture" is existing evidence for a conceptual owner distinct from the Validator product.** It is one header line, not an ownership decision. A conceptual owner would not need its own repository, package or runtime (§3, §11).
-- **Convention meaning and its operational implementation are already separated in the Validator's own rules, but held in two places.** The Validator's `AGENTS.md` treats the owning canonical spec as semantic authority and the registry as policy data implementing it. Role meanings are written both in the master list and in Naming's Builtin roles registry; in one case they disagree on status (`adapter`: "optional future" in the list, `active` in the registry). The future Builder could generate files using the naming convention without the Validator's runtime, so meaning and evaluation are separable consumers' needs (§4).
+- **Convention meaning and its operational implementation are already separated, down to individual facts.** The Validator's `AGENTS.md` treats the owning canonical spec as semantic authority and the registry as policy data implementing it. The naming master list goes further: its "Semantic authority and synchronization" table names one owner per taxonomy fact. Role meaning is owned by the list's entry, with the registry's `definition` field a dependent copy; runtime eligibility is owned by the resolved Naming registry set; semantic maturity by the list's status line. `adapter` ("optional future" in the list, `active` in the Builtin registry) is a documented legacy exception to the list's eligibility gate, not an unexplained contradiction. The future Builder could generate files using the naming convention without the Validator's runtime, so meaning and evaluation are separable consumers' needs (§4).
 - **The Builtin/Custom registry lifecycle is an existing, implemented ownership separation.** Consumers own their Custom policy values and adoption decisions; the Validator owns lifecycle mechanics and validation of supplied policy; slices own registry meaning. A consumer's Custom policy doesn't redefine canonical meaning, and canonical meaning doesn't make Builtin policy mandatory (§5).
 - **Three consistency patterns coexist, and one mechanism checks one of them.** Pointers with pinned links (CCS, CCPP, moved Validator NL), byte-identical copies (skeleton, NL-first workflow, CSCS), and a third set of short, divergent top-level documents in the React App. The React App's `check:validator-pin` verifies the pinned links and the installation record. No synchronization mechanism was identified for the copies or the divergent set. No reference matching the inspected search patterns was found to the divergent set; its status, authority and consumers are unknown (§6, §8).
 - **Pins select a revision and allow its installation to be checked.** The React App pins `65b0394` (33 commits behind Validator `main`) and MotionLab `bee8c3a` (12 behind). Under the current pinned-package workflow, convention text and Validator runtime arrive together; that is a property of the workflow, not a requirement. Documentation version, runtime interpretation and consumer adoption are three separate compatibility questions (§7).
@@ -82,7 +82,7 @@ Consuming, interpreting or enforcing a convention does not by itself establish o
 | Runtime interpretation | Which meanings and rules does the installed Validator implement? | the pinned package's code and Builtin registries |
 | Consumer adoption | Which conventions and policies has the consumer chosen to apply? | the consumer's `AGENTS.md`, its use of Builtin or Custom registries, and its scope choices |
 
-A single package keeps the first two aligned by construction. The third is the consumer's own decision (§5) [Implementation, Draft-Assumption].
+A single package co-distributes the first two from the same selected revision. That facilitates compatibility but does not by itself establish that their contents agree semantically; that is a property of the content, not of the package. The third is the consumer's own decision (§5) [Implementation, Draft-Assumption].
 
 ## 3. Ownership declarations in use
 
@@ -116,14 +116,25 @@ Three questions about one naming role, each with a different candidate owner:
 | How is the role recognized and evaluated? | parsing `<semantic-name>.<role>.<ext>`, rule application, findings | `NamingValidatorSpec.md`, Naming runtime, Builtin registries | Validator (Naming) [Convention] |
 | How does a repository apply it? | MotionLab's file inventory and rename policy | consumer documents | consumer [Convention] |
 
-Role meaning is written in two places [Implementation]:
-- The master list's "Role Semantics Definitions" gives each role a meaning, purpose, non-goals, category and status. Of the 63 roles in Naming's Builtin `roles.registry.json`, 62 have an entry there.
-- The registry gives each role a `status` and a one-line `definition`, in different words. For `logic`: the list says "computational or behavioral implementation for a specific target"; the registry says "Role for computational or behavioral implementation: computation, transformation, behavior, state, decisions, and response".
-- The one role without an entry, `adapter`, is listed in the master list as "`adapter` (optional future)" with a purpose line, while the registry gives it `status: "active"` and a definition. Whether the registry is intentionally ahead of the convention text was not established [Unresolved].
-- No test was found that compares the registry's definitions or statuses with the master list.
+**The master list assigns each taxonomy fact one owner** ("Semantic authority and synchronization", at `f5f68c2`) [Convention]:
+
+| Fact | Owner | Dependent copies |
+|---|---|---|
+| Role meaning | the role's entry in Role Semantics Definitions | the list's usage-guidance sections; the `definition` field of the Naming roles registry |
+| Runtime eligibility | the resolved Naming registry set (`NamingValidatorSpec.md`) | none |
+| Semantic maturity and lifecycle intent | the entry's Status line; for roles without an entry, their placement under Planned role lanes or Optional / Future Roles | none |
+| Runtime category of a role | the resolved Naming category-role perspective registry | none |
+
+Its "Validator taxonomy compatibility" section adds that the list "owns taxonomy semantics" and "does not own the runtime role inventory", and that "taxonomy validity is a governance judgment, separate from runtime eligibility" [Convention].
+
+Observed against that table [Implementation]:
+- Of the 63 roles in Naming's Builtin `roles.registry.json`, 62 have an entry in Role Semantics Definitions. The registry's `definition` fields summarize the entries in other words; for `logic` the list says "computational or behavioral implementation for a specific target", the registry "Role for computational or behavioral implementation: computation, transformation, behavior, state, decisions, and response". That is a dependent copy as the table describes.
+- The remaining role, `adapter`, is listed under "Optional / Future Roles (Semantics Not Yet Documented)", while the registry gives it `status: "active"`. The two statuses describe different facts: lifecycle intent in the list, runtime eligibility in the registry. The list says a role listed there "that the Builtin registry already admits is a legacy exception to the eligibility gate", and records such exceptions as documentation debt. The difference is a documented exception, not an unexplained disagreement between equivalent fields.
+- No test was found that compares registry definitions with the entries they copy. Whether one is wanted, and whether it should recognize the documented exception boundaries, is open (O11) [Unresolved].
 
 Reading:
-- The Validator's `AGENTS.md` already resolves which of the two is semantic authority: the canonical spec, with the registry as policy data implementing it [Convention]. The `adapter` case shows that the two can disagree without anything reporting it [Implementation].
+- The Validator's `AGENTS.md` (canonical spec as semantic authority, registry as policy data) and the master list's fact-level owner table already express the separation this audit examines, for one convention [Convention]. They are existing precedent for the broader ownership question, not a new model.
+- Fields that look comparable can carry different meanings: `status` in the list and `status` in the registry answer different questions. Comparing them would need the authority table, not just the field names [Implementation].
 - The same split can apply to structural addressing: a broader conceptual need for identifying and organizing nested occurrences, and Structural Addressing's deterministic profile contracts and mechanics, which the shared contract already assigns to Structural Addressing [Convention for the second; Draft-Assumption for the first].
 - A future Builder that generates files named by the convention would consume the role meanings and grammar, not necessarily the Validator's parser or registries [Target]. That is a consumer of meaning without the Validator's runtime, and an argument for keeping meaning citable apart from evaluation [Draft-Assumption].
 - Existing contract ownership stays as it is: the master list's authority, Naming's runtime and registries, and Structural Addressing's contracts [Convention].
@@ -194,7 +205,7 @@ The split is this investigation's preliminary, document-level classification, no
 Reading:
 - A pin selects one Validator revision, and the React App's check (and MotionLab's manual check) confirm that the installation came from it. That establishes the selected artifact and its installation provenance, not every aspect of runtime reproducibility [Implementation].
 - Divergence between consumers is the expected result of independent pins, not drift [Implementation].
-- **Under the current pinned-package workflow**, a consumer that wants a newer convention text takes the newer Validator with it, and the reverse. That is a property of the workflow, not a requirement: a consumer could reference an independently pinned documentation revision, for example through a pinned link, without upgrading its runtime. Doing so would separate documentation version from runtime interpretation (§2.3), which the single package currently keeps aligned [Implementation, Draft-Assumption].
+- **Under the current pinned-package workflow**, a consumer that wants a newer convention text takes the newer Validator with it, and the reverse. That is a property of the workflow, not a requirement: a consumer could reference an independently pinned documentation revision, for example through a pinned link, without upgrading its runtime. Doing so would separate documentation version from runtime interpretation (§2.3), which the single package currently delivers from one revision; it does not by itself establish that they agree (§2.3) [Implementation, Draft-Assumption].
 - The `@calculogic/report-capture` package, pinned by the React App, and the embedded `@calculogic/doc-engine` are further distributed Calculogic packages. They were inspected only where their documents point at conventions (§9).
 
 ## 8. Synchronization mechanisms
@@ -321,7 +332,7 @@ One authoritative explanation of the shared scenario can reference a pinned revi
 | O8 | Owner of the shared explanation of the reference scenario | project owner | O2 |
 | O9 | Distribution and versioning: whether documentation and runtime keep one pinned revision or gain independent pins | Validator, with consumers | O1; independent of physical extraction |
 | O10 | Whether shared development governance becomes a Calculogic convention, and where | project owner | O1 |
-| O11 | Whether role meanings in the master list and Builtin registry definitions need an alignment check (`adapter`) | master list's owner, with Naming | O1 for ownership; the check itself is a Naming question |
+| O11 | Whether `adapter` needs semantic finalization, whether its legacy exception remains appropriate, and whether a check of dependent copies is wanted that recognizes the list's documented authority and exception boundaries | master list's owner, with Naming | the list's existing owner table; O1 only if the list's semantic owner changes |
 
 O1 is the root. O5 and O6 are independent and can be decided at any time.
 
@@ -335,7 +346,7 @@ Each needs its own owner decision and task. None is authorized by this audit [Dr
 4. **React App: replace the identical copies (O7, after O1).** Pointer stubs and registry entries in the existing pin check.
 5. **Proportionate shared foundations (after O2).** The overarching model and the reference-scenario explanation (O8), citing pinned revisions rather than restating them.
 6. **Addressing-contract distribution review (O5).** Ship, link at a pin, or state the limitation. Independent of D1/D2.
-7. **Naming: role meaning alignment (O11).** Whether the `adapter` difference is intended, and whether a check is wanted.
+7. **Naming: `adapter` and dependent copies (O11).** Semantic finalization of `adapter`, whether its documented legacy exception remains appropriate, and whether a dependent-copy check should exist. No remediation is presumed.
 8. **Doc-engine references (§9)** as part of the doc-engine extraction, when it is scheduled.
 
 Not warranted now: a shared conventions repository or package, a convention registry, a synchronization service, document migration, or any change to convention content.
@@ -375,7 +386,7 @@ grep -ciE '\bowner\b|owned by|validator-owned|ownership' doc/ConventionRoutines/
 
 Matches were read; none states the document's own owner.
 
-**§4: role meanings.** A Python script read `naming/src/registries/_builtin/roles.registry.json` and checked, for each role, whether `` `<role>` `` occurs in the master list between "### Role Semantics Definitions" and "### Role Decision Rubric": 62 of 63. The remaining role, `adapter`, was then found by `grep -n adapter` at the "optional future" heading. Tests were searched for references to the master list:
+**§4: role meanings.** A Python script read `naming/src/registries/_builtin/roles.registry.json` and checked, for each role, whether `` `<role>` `` occurs in the master list between "### Role Semantics Definitions" and "### Role Decision Rubric": 62 of 63. The remaining role, `adapter`, was then found by `grep -n adapter` at the "optional future" heading. The owner table, the eligibility-gate rule, the Optional / Future Roles note and the taxonomy compatibility section were read at `f5f68c2`. Tests were searched for references to the master list:
 
 ```bash
 grep -rln "Role Semantics Definitions\|FileNamingMasterList" test naming/test
