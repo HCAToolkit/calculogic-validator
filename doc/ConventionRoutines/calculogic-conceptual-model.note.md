@@ -109,9 +109,11 @@ What this explains [Model]:
 
   No single foundation is enough. An address without meaning locates a part but cannot say what it is for; meaning without identity cannot follow the part when it moves; relationships without organization cannot say at which level they hold. The foundations are useful separately, and become explanatory together (§7.1).
 
-- **Why the Builder and the Validator belong to the same ecosystem.** They face the same knowledge from opposite directions. The Builder lets an author state organization, meaning and relationships explicitly while constructing a system. The Validator recovers organization, meaning and relationships from a codebase where they were left implicit, and checks them against what was intended. Both need compatible ways to express the same kinds of knowledge, even though their mechanisms differ (§9).
+- **Why the Builder and the Validator belong to the same ecosystem.** They face the same knowledge from opposite directions. The Builder is meant to let an author state organization, meaning and relationships explicitly while constructing a system. The Validator is meant to recover organization, meaning and relationships from a codebase where they were left implicit, and to check them against what was intended. Both need compatible ways to express the same kinds of knowledge, even though their mechanisms differ (§9). Today the direction is only partly realized: [Implemented] at `8283000` the Validator addresses files and folders, interprets filenames through Naming and lexical identity through the Linguistic Foundation, and evaluates repository structure through Tree; recovering a codebase's semantic organization and relationships is [Intent] (§5.1, §7.1).
 
-- **Why the other capabilities fit.** The Engine applies that knowledge to execution and to representation in target languages. Plugins and adapters extend it to new languages, constructs and mediums. The Documentation Engine applies it to discovery. The Database persists and shares it, including knowledge contributed by others. Each owns a different responsibility; they cooperate because what they express is compatible, not because they share one implementation (§5).
+- **Explicit does not mean manually authored.** [Model] Making implicit knowledge explicit is not a requirement to write every relevant fact down. Some facts are authored, some are derived deterministically, some follow from reusable knowledge, some need evidence-supported inference, and some stay unresolved (§3.9). The aim is to author each piece of knowledge once, where it belongs, so that individual facts can be derived wherever it applies. That reduces repeated reasoning without adding documentation overhead, and keeps every conclusion inspectable, attributed and deterministic.
+
+- **Why the other capabilities fit.** The Engine is meant to apply that knowledge to execution and to representation in target languages. Plugins and adapters are meant to extend it to new languages, constructs and mediums. The Documentation Engine is meant to apply it to discovery. The Database is meant to persist and share it, including knowledge contributed by others. These are planned responsibilities; §5.1 records what exists today. Each owns a different responsibility; they cooperate because what they express is compatible, not because they share one implementation (§5).
 
 - **Why determinism and explicitness matter.** Knowledge that is explicit and deterministically interpreted can be inspected, explained, reused and trusted by people and by agents. That is the sense in which the ecosystem can seem intelligent without machine learning (§3.9).
 
@@ -250,6 +252,18 @@ A new definition such as a context manager still lives in the existing Logic con
 - [Intent] Observations and discovery stay distinct from accepted evidence, interpretation and conclusions; evidence contracts declare their versions and how consumers handle unsupported versions (Vision §10).
 - [Established] The Structural Addressing and Linguistic Foundation contracts label each rule Current, Contract, Proposed or Deferred, and mark examples illustrative or measured (each contract's §1).
 
+**Where a piece of knowledge comes from.** [Model] Knowledge reaches a conclusion by different routes. Distinguishing them keeps provenance visible and shows which facts need authoring at all. This is an explanatory distinction grounded in #209 stage 3 (`relationships-and-evidence.audit.md` §8, "Where relationship knowledge comes from"), not an evidence classification contract:
+
+| Origin | What it means | Example |
+|---|---|---|
+| Explicitly authored | Someone stated it | A CCPP header declaring a file's configuration membership |
+| Deterministically derived | It follows from the source under a known contract | A file's address under the `tree-codebase` profile; an import relationship; statement order |
+| Interpreted through reusable knowledge | It follows from the source plus knowledge owned elsewhere: language semantics, API contracts, conventions, domain rules | What `recursive: true` means for `cpSync`; that `predev` runs before `dev` |
+| Inferred from evidence | It is a conclusion supported, but not entailed, by attributed evidence | Whether several statements form one meaningful encapsulation |
+| Unresolved | The evidence does not settle it | Competing interpretations of a grouping or membership |
+
+Not every recovered fact needs inference, and not every implicit relationship needs to be authored. #209 stage 3 also records that an inferred conclusion becomes authoritative only when it is declared, after which it need not be inferred again.
+
 **Determinism** is a property: the same inputs produce the same outputs.
 - [Established] Validator runs are report-first; registries hold policy data, converters produce deterministic runtime-ready structures, and runtime derives findings in stable order (`ValidatorSuite-Contracts-And-Modes.md`; `ValidatorLoaderConverterRuntimeOwnership-Contract.md`). [Implemented] The test suite at the revision in §15 exercises this behavior.
 - [Intent] Engine exports are "pure functions of IR"; cross-concern links in the Builder "must be deterministic and traceable" (Engine; Interface).
@@ -319,7 +333,7 @@ Where they differ:
 
 ### 5.2 Shared activities, distinct responsibilities
 
-[Finding] Several capabilities perform the same kind of activity. Each owns a bounded responsibility within it (#222 §6, using the O3 dimensions):
+[Finding] Several capabilities perform, or are meant to perform, the same kind of activity. Each owns a bounded responsibility within it (#222 §6, using the O3 dimensions). The table states responsibilities as their sources define them; most are planned, and §5.1 records what exists today:
 
 | Activity | Distinct responsibilities |
 |---|---|
@@ -414,9 +428,9 @@ The lowercase segments are `Illustrative`. Their meaning, counting and serializa
 | Kind of knowledge | For this atom | Who holds it |
 |---|---|---|
 | Semantic responsibility | Copy filesystem resources | A reusable definition (catalog or plugin); authority unresolved |
-| Configurable option and its meaning | `recursive: true` copies a directory with its contents | Not modeled anywhere yet |
+| Configurable option and its meaning | `recursive: true` copies a directory with its contents | Defined upstream by Node's `node:fs` documentation; not yet modeled within Calculogic |
 | Language construct | A function call | The language (upstream) |
-| API | `cpSync` from `node:fs` | The API (upstream); one representation per language |
+| API | `cpSync` from `node:fs` | The API (upstream). A language can offer several APIs or implementations of related behavior (`node:fs` alone has `cpSync`, `cp` and `copyFileSync`); Python's `shutil.copytree` is related but not equivalent (#221 §12) |
 | Natural-language description | "Copy the wasm runtime into `public/`" | NL documentation, under terminology scoping |
 | Words | "copy", "files" as lexemes | Linguistic Foundation |
 | Position | `A.C.1.c.2` | Structural Addressing |
@@ -435,6 +449,17 @@ The lowercase segments are `Illustrative`. Their meaning, counting and serializa
 
 **Order at several layers.** [Finding] The npm lifecycle runs the script before the dev server; the file creates the directory before copying; the runtime needs the files before loading them. Each layer's order has its own authority: npm, the code, the API (#221 §5).
 
+**What the script does, what the API requires, and what the application needs.** [Finding] The directory-then-copy order shows why these must stay separate (#209 stage 3 §7, stage 4 §6.3; #221 §5, §12):
+
+| Layer | What is known | Origin (§3.9) |
+|---|---|---|
+| The script's explicit organization | It calls `mkdirSync(to, { recursive: true })`, then `cpSync(from, to, { recursive: true })`. That is its source order | Derived from the code |
+| API behavior | Observed on Node 22.23.5: recursive `cpSync` created a missing nested destination by itself. Node's documented API contract was not checked | Experiment, version-scoped |
+| Semantic necessity | Under that observation, the `mkdirSync` call is not required by `cpSync` and may be redundant. The order is the script's choice, not an API prerequisite | Interpreted through API knowledge |
+| Application requirement | The runtime needs the copied files at `public/mediapipe-wasm` before `visionRuntime.ts` loads them | Derived from the two literals with Vite `public/` knowledge |
+
+Whether `mkdirSync` must precede `cpSync` is a fact about `node:fs`, not about this script; authored once with its evidence and version scope, it would apply to every call site. The same sequence is not portable as a sequence: in Python, `os.makedirs` followed by `shutil.copytree` fails unless `dirs_exist_ok=True` (#221 §12). No change to the script is implied.
+
 **How the foundations cooperate here** [Model]:
 
 | Foundation | Contribution to understanding this script |
@@ -442,7 +467,7 @@ The lowercase segments are `Illustrative`. Their meaning, counting and serializa
 | Structural organization | Groups the statements into meaningful encapsulations: imports, paths, operations |
 | Structural Addressing | Locates the file today, and could locate its parts at supported levels |
 | Configurable definitions | Say what "copy files" is, generically, and which options it has |
-| Semantic knowledge | Says what the operation does and what constrains it (the destination must exist and be writable; the runtime depends on the result) |
+| Semantic knowledge | Says what the operation does and what constrains it: whether the destination must already exist (not on the Node version tested), what `recursive` changes, and that the runtime depends on the result. Upstream documentation is the authority for API facts; Calculogic does not model them yet |
 | Linguistic knowledge | Relates "copy" in names, comments and descriptions to one lexeme, so explanations and search line up |
 | Relationships | Connect the script to the build tooling that runs it, the package it copies from, the artifact it generates, and the runtime code that consumes it |
 | Validation | Evaluates applicable expectations against the available evidence, for example that the generated location the script writes matches the one the runtime reads |
@@ -451,9 +476,9 @@ The lowercase segments are `Illustrative`. Their meaning, counting and serializa
 - **comprehension:** a developer or agent sees what the script is for, how it is organized and what depends on it, without reverse-engineering it;
 - **bounded delegation:** a change to the script can be handed off with its relevant context (its encapsulation, its relationships, its constraints) instead of the whole repository;
 - **impact analysis:** changing the destination path visibly affects `visionRuntime.ts` and the ignored output folder;
-- **less repeated reasoning:** relationships recovered once are recorded with their evidence, instead of being rediscovered by every reader.
+- **less repeated reasoning:** relationships recovered once are recorded with their evidence, instead of being rediscovered by every reader; facts that can be derived or interpreted (§3.9) need not be authored at all.
 
-None of this is implemented beyond the repository-level addresses. No new addressing grammar or semantic mechanism is proposed here.
+Of the knowledge in this section, the file and folder addresses are derived today; the script's file-level purpose is authored in its header; the internal grouping is the owner's illustrative reading, which a tool would have to infer or someone would have to declare; the API facts are interpreted through upstream knowledge or experiment. None of this is implemented beyond the repository-level addresses. No new addressing grammar or semantic mechanism is proposed here.
 
 ### 7.2 A Builder project: the MVP Enneagram
 
@@ -470,7 +495,7 @@ What it shows [Model]:
 - configurations whose organizing concern is not Build, ordered at project level by owning concern — evidence for the open question of organizing structure per responsibility (#220 §6 Q7), not a rule;
 - generated content (auto-linked rules) distinguishable from authored content.
 
-Compared with §7.1 [Model]: the Builder records explicitly what the Validator has to recover. The Enneagram's configurations, owning concerns and links are stated by the author; the script's encapsulations and relationships have to be inferred from code. That is the difference in direction behind §2.4 and §9.
+Compared with §7.1 [Model]: the Builder is meant to record explicitly what the Validator would have to recover. The Enneagram's configurations, owning concerns and links are stated by the author. For the script, some knowledge can be derived from code (imports, arguments, order), some interpreted through API knowledge, and some, such as its encapsulations, would have to be inferred or declared (§3.9). That is the difference in direction behind §2.4 and §9.
 
 ### 7.3 A configured option
 
@@ -507,7 +532,7 @@ See §3.7: one `h1` choice draws on a definition, upstream semantics, linguistic
 - [Intent] "Reusable evidence contracts may be more valuable than reusing every discovery algorithm." The Validator may infer a relationship from names, annotations and lineage; a builder may record it during authoring; if both supply compatible, source-attributed evidence, one reasoning capability could consume either (Vision §10).
 - [Model] Compatible evidence contracts are therefore a promising transfer boundary, not the only one. Reuse of algorithms, registries, addressing, interpretation routines or other foundations stays possible where an actual consumer and verified integration requirements justify it. Whatever is reused carries the evidence discipline of §3.9.
 - [Intent] The dogfooding loop: Builder → Engine and exporters → codebases → Validator → feedback (Vision §10). The Platform Export Compatibility Guardrail keeps the Validator from needing platform IR; importing IR is deferred (Validator LD §4.5).
-- [Finding] Calculogic works in both directions: from authored organization to code (Builder, NL-first), and from code back to recovered organization (Validator). The investigations so far ran mostly in the second direction, by design (#221 §4.2).
+- [Finding] Calculogic works in both directions: from authored organization to code (Builder, NL-first), and, as the Validator's intended direction, from code back to recovered organization. The investigations so far ran mostly in the second direction, by design (#221 §4.2).
 
 ## 10. Calculogic Architecture and the conventions
 
@@ -538,16 +563,16 @@ Each convention's own text governs its content.
 1. **Intent and organization are written first.** Under the NL-First Workflow, the configuration starts as an NL document following the General NL Skeleton: what it is responsible for, which concerns it uses, its Containers, Subcontainers and Primitives in each concern, in authored order. This is the configuration's authored organization (§3.4), expressed in natural language.
 2. **Responsibilities are separated.** CCS decides which concern each part belongs to — structure in Build, behavior in Logic, text in Knowledge, presentation in the style concerns — and Build is the structural source for this UI configuration.
 3. **Coupling is constrained.** CSCS keeps each concern file focused and dependencies flowing one way, so the separation CCS describes holds in code.
-4. **Files are named for what they are.** The File Naming Master List gives each concern file a semantic name and a role (`global-header-shell.build.tsx`, `global-header-shell.logic.ts`), so the configuration and the concern are readable from the path.
-5. **Organization travels into code.** CCPP puts a file header and section headers in each concern file, keyed to the configuration and mirroring the NL skeleton's order and section numbers, with provenance pointing back to the NL document. The code now carries its own organization.
+4. **Files are named for what they are.** The File Naming Master List gives each concern file a semantic name and a role (`global-header-shell.build.tsx`, `global-header-shell.logic.ts`). The name and its placement supply evidence of the file's role, its concern and its semantic responsibility, and suggest possible relationships with similarly named files. They do not by themselves establish configuration membership: [Finding] in the Validator, physical placement does not decide membership, and a missing header establishes only that membership is not declared through that carrier (#209 stage 3 §4).
+5. **Organization travels into code.** CCPP puts a file header and section headers in each concern file, keyed to the configuration and mirroring the NL skeleton's order and section numbers, with provenance pointing back to the NL document. The file header is where membership is explicitly declared; the NL document's assembly section can list participants that are not members. Membership, nesting and correspondence remain distinct (§3.5): a configuration key carries membership, not atomic correspondence or shared order (#221 §3.1).
 6. **Occurrences become locatable.** Structural Addressing assigns each file and folder a deterministic address today; the draft grammar and Proposed in-file profiles describe how addresses could continue into the file.
-7. **Names become interpretable.** The Naming slice reads each filename's semantic tokens and role; the Linguistic Foundation can relate their words to shared lexemes.
-8. **The organization can be checked.** Validator slices compare what is present against applicable expectations, with attributed evidence, and report what they find.
+7. **Names become interpretable.** [Implemented] The Naming slice reads each filename's semantic tokens and role; the Linguistic Foundation can relate their words to shared lexemes.
+8. **Parts of the organization can be checked.** [Implemented] At `8283000`, Validator slices evaluate filenames (Naming) and repository structure (Tree) against applicable expectations, with attributed evidence. [Intent] No slice yet reads CCPP headers, NL documents, configuration membership or NL↔code correspondence; checking those is planned, not current.
 9. **Meaning and scope stay explicit.** Document Content Classification marks which statements bind; Terminology Scoping keeps a term's meaning tied to its scope.
 
 What this shows [Model]:
 - **One organization, several expressions.** The NL document, the concern files, the CCPP comments, the filenames and the addresses all express parts of the same configuration's organization. Each convention owns one expression or one constraint; none owns the whole.
-- **Knowledge that would otherwise stay implicit becomes explicit and checkable.** Without these conventions, the configuration's responsibilities, order and relationships would live only in its author's head. With them, a reader, an agent or a validator can recover and check them.
+- **Knowledge that would otherwise stay implicit becomes explicit, and potentially checkable.** Without these conventions, the configuration's responsibilities, order and relationships would live only in its author's head. With them, a reader or an agent can find them, and a validator could check them as slices for them are built; today only the naming and structural parts are checked (step 8).
 - **Cooperation, not a pipeline.** The steps describe how the conventions relate conceptually. They are not a required processing order and not a dependency graph: Naming works without CCPP comments, addresses exist without NL documents, and each convention is useful alone (§5.3).
 - **The same pattern as the Builder.** In the Builder, the author states the configuration's organization directly (§7.2). In a codebase, the conventions are how that organization is stated and kept recoverable. This is the codebase side of §2.4.
 
@@ -632,3 +657,8 @@ A statement's evidence holds at the revision listed. Later revisions of these so
   - §10.3 follows one configuration through the conventions, as cooperation rather than a pipeline.
   - §1.2 recasts the tags as editorial aids, allows several per statement, separates implementation from contract and owner intent from authority, adds [Finding], and scopes the Current/Contract/Proposed/Deferred labels to the contracts that use them; §1.4 and §12 state what adoption would make authoritative.
   - §5.1 distinguishes the React App's UI prototype and `@calculogic/doc-engine` from the planned Builder and governed discovery ecosystem; §5.3 treats relation kinds as dimensions; §8 no longer applies all five kinds of extension to every axis; §3.9 separates determinism from the non-ML constraint; §15 pins every source revision.
+- **Revision 3.** Responds to the independent review of `bca66b5`:
+  - §7.1 separates the script's explicit `mkdirSync`-then-`cpSync` order from the API's behavior (observed on Node 22.23.5: recursive `cpSync` creates a missing destination; the documented contract was not checked), semantic necessity and the application's artifact requirement; removes "one representation per language"; distinguishes knowledge not yet modeled in Calculogic from authoritative upstream knowledge.
+  - §2.4 and §3.9 distinguish explicitly authored, deterministically derived, interpreted, inferred and unresolved knowledge, without introducing an evidence classification contract; §2.4, §7.1 and §7.2 separate the Validator's implemented interpretation from its intended semantic and relationship recovery.
+  - §10.3 states that naming and placement supply evidence of role, concern and possible relationships but do not establish configuration membership, keeps membership, nesting and correspondence distinct, and states which parts of the configuration's organization the Validator checks today.
+  - §2.4, §5.2 and §9 qualify planned responsibilities so they do not read as implemented behavior.
