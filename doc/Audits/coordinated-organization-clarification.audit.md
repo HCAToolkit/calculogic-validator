@@ -11,7 +11,7 @@ For each point in the clarification, it records:
 
 **Status:**
 - **Audit snapshot.** It changes no convention, contract, registry, runtime behavior, report shape or consumer repository.
-- **Findings** are Informative. **Questions** (§9) are Draft-Assumptions (`DocumentContentClassificationConvention-V1.md`).
+- **Findings** are Informative. **Questions** (§16) are Draft-Assumptions (`DocumentContentClassificationConvention-V1.md`).
 - **No new mechanisms.** It adopts no addressing grammar, correspondence algorithm, offset or namespace mechanism, plugin contract, exporter model or annotation requirement. Addresses quoted from the owner's examples are `Illustrative`.
 - **Living-document ideas are cited, not adopted.** Statements from the Interface (Builder) Living Doc keep the doc's own maturity labels and are not decisions, directions or implemented behavior (§1).
 - **Deferred decisions stay open.** D1–D6, O3–O11 and all #217 entries stay open. It records evidence for them.
@@ -40,6 +40,13 @@ For each point in the clarification, it records:
 - **Hierarchy and graph coexist, and relationship endpoints don't all sit in one addressed snapshot (§5).** In MotionLab, the script, `package.json` and the runtime consumer are tracked occurrences (`A.C.1`, `A.8`, `A.D.F.B.A.3`). The generated `public/mediapipe-wasm` is git-ignored and has no occurrence, and the package files sit in `node_modules`. Relationships can also attach below statement level, for example to one argument of `cpSync`. Stage 5 recorded argument-level reference evidence, but not where a relationship belongs as an organizing question.
 - **What counts in a sequence, and what is carried alongside it, is undecided in the repository (§6).** Content that is authored, supplied by a definition, introduced by a representation (generated) or derived can sit between counted items. The living doc settles one case for its MVP: exporter auto-writes "are not atoms". No repository source classifies the rest.
 - **The definition vocabulary is open-ended in practice, and the repository has precedents for a core model with contributed content (§7).** The React App's atomic comments use 94 distinct `Catalog:` ids across 27 namespace prefixes, with no declared vocabulary. Only two of them (`layout.group`, `layout.stack`) are among the living doc's 22 MVP core ids. The living doc reserves a `plugin::` ID prefix and describes plugin-registered atomic templates. The Linguistic Foundation and the addressing profiles each own a shared model while profiles supply content. A definition namespace, an occurrence address and a relationship are three different things.
+- **Nesting bounds how far an offset reaches (§9).** Ordinals are counted per parent, and hosts are local namespaces. On the reference script, inserting an import moves 8 of 9 positions under one flat counter and 2 of 9 under the owner's per-configuration nesting. The two cross-concern models reach differently when a configuration is inserted.
+- **Addressing depth is chosen per application (§10).** MotionLab, the Validator and React App sources, the Builder and the Doc Engine each need different depths of the same organization.
+- **Formatting styles are marker strategies, and the Doc Engine keeps identity, hierarchy and links apart without positions (§11).** `I. / A. / i. / •` render ordinals per level, as contract §6 defines markers. The React App's Doc Engine has namespaced `contentId`s, heading-level `anchorId`s, parent and child ids, and typed links, but no positional address. That is the `nl-document` gap (D2).
+- **Option shape is recorded; option meaning is not (§12).** The living doc's MVP catalog types each property and its allowed values. Nothing records what each choice means or changes. Measured: Node's `cpSync` and Python's `copytree` share an intent but differ in options and in whether "create the folder, then copy" works. A definition can be shared while its representations stay language-specific.
+- **Meaning, terminology, expression and position have different owners (§13).** The Linguistic Foundation already stands apart from Naming, and owns natural-language lexical identity, not the meaning of programming constructs.
+- **The Builder, plugins, export and Headless Engine draw on the same foundations (§14).** In the living doc, export generates comments from `meta` and `lineage`; CCPP asks developers to write them. These are the two directions of one concept.
+- **About half of what a bounded delegated task needs is deterministic today (§15):** location, role, placement and ownership boundaries. Membership, dependents, documentation correspondence and cross-concern counterparts are prose or future.
 - **The pieces exist, but no document states how they compose (§8).** This is the synthesis gap the owner identified. It falls under O2 (adopted: the overarching conceptual model belongs to Calculogic Architecture) and O8 (owner of the shared explanation of the reference scenario).
 
 ## 1. Sources, revisions and method
@@ -68,7 +75,7 @@ Where a living-doc statement differs from a repository source or from the owner'
 
 **Not read.** The Vision document and the Validator living document are not in any examined repository. Nothing here depends on them beyond what the intent note and contract already record.
 
-Classifications follow the earlier audits: [Convention], [Implementation], [Owner], [Unresolved], [Target]. Method and commands are in §11.
+Classifications follow the earlier audits: [Convention], [Implementation], [Owner], [Unresolved], [Target]. Method and commands are in §18.
 
 ## 2. What the repository already establishes about one organizing foundation
 
@@ -212,7 +219,7 @@ Reading:
 
 **In practice.** The React App's atomic comments at `d955ca3` carry 174 `Catalog:` references in 24 files: 94 distinct ids, all dotted, under 27 namespace prefixes. Examples are `layout.shell`, `navigation.tab`, `state.mutation` and `diagnostics.readout`. The Validator's sources carry none. CCPP §3.3.1 records that no canonical catalog vocabulary or ownership definition was identified, and that "its authority remains unresolved" [Implementation; Convention]. CCPP's and NL-First Workflow's examples use `layout.group`. The living doc's MVP core catalog lists 22 ids, such as `ui.text`, `layout.group`, `logic.if`, `logic.on` and `kb.map`. Two of them, `layout.group` and `layout.stack`, occur in the React App's comments. It marks a further set (`meta.comment`, `system.anchor`, `system.doc-block`, …) as "Extended / optional" (MVP Atomic Catalog §2–§3, pp. 49–56) [Owner, living doc: MVP].
 
-The living doc also sketches namespaced ID patterns (`atom::{type}::{slug}`, `kb::{scope}::{type}::{key}`), with reserved prefixes `sys::`, `engine::` and `plugin::` (Programming Primitives & Constructs §4, p. 33). It names plugins that "register components and behaviors", and an atomic palette that is "plugin-backed" while Configurations are "DB-backed" (pp. 20, 187–188). The final ID format is Deferred in the same doc [Owner, living doc].
+The living doc also sketches namespaced ID patterns (`atom::{type}::{slug}`, `kb::{scope}::{type}::{key}`), with reserved prefixes `sys::`, `engine::` and `plugin::` (Programming Primitives & Constructs §4, p. 33). It names plugins that "register components and behaviors", and an atomic palette that is "plugin-backed" while Configurations are "DB-backed" (pp. 21, 187–188). The final ID format is Deferred in the same doc [Owner, living doc].
 
 **Precedents for an open model:**
 
@@ -264,7 +271,158 @@ This is the gap the owner identified. It belongs to the overarching conceptual m
 
 **Architectural modularity follows the same principles.** The owner keeps Calculogic's capabilities (Validator, Builder, plugin architecture, Headless Engine, Doc Engine, Structural Addressing, Linguistic Foundation) as separate responsibilities intended for their own repositories. That modularity applies encapsulation, separation of concerns and explicit relationships to the architecture itself [Owner]. It is consistent with O1's inclusion criteria, which keep capability ownership with capabilities. It needs no new decision here.
 
-## 9. Qualifications and questions
+## 9. How far a change's offsets reach
+
+The owner's point: a reasoner has to know where an offset starts and stops, above and below an occurrence, "whether offsets or something like a namespace" [Owner]. The repository already has rules that bound the reach.
+
+| Rule | Source | What it bounds |
+|---|---|---|
+| Ordinals are counted per parent | Contract §6.2; `tree-codebase` counts "per parent, per type" (contract §5.2) | An insertion renumbers only later siblings in the same parent, and the descendants of those siblings. Ancestors, earlier siblings and other branches keep their positions |
+| Host letters are "local namespace roots"; "identical numeric tails across hosts are non-conflicting"; "child-host internals remain child-owned" | Draft §5 rules 2–6 | A change inside a host can't shift positions in another host |
+| Inner-to-outer resolution: local overrides, then parent container bindings, configuration bindings and Knowledge references, then read-only project globals. "Sibling mutation" and "implicit globals" are forbidden | Living doc, Programming Primitives & Constructs §8 (p. 37) [Owner, living doc] | The scope in which a name or reference is looked up |
+
+**Measured on the reference script.** Insert one more import as the second statement:
+
+| Counting | Positions that change |
+|---|---|
+| One counter across the file's nine statements (stage 5 §7) | 8 of 9 |
+| The owner's nesting, counting per configuration (`a`, `b`, `c`), then per atom | 2 of 9 (`A.C.1.a.2` and `a.3` become `a.3` and `a.4`); `b`, `c` and the configuration addresses don't change |
+
+Adding a declaration at the end of `b` moves 3 positions under the flat counter and none under the nesting. These match stage 5's per-kind counts only because, in this script, the configurations coincide with statement kinds. In general they would not [Implementation, Illustrative].
+
+**Across concerns, the two models of §3 reach differently.** Insert a Logic-only configuration between two existing ones:
+- **Model B** (per-concern sequences): only the Logic file's later section positions shift. Build, BuildStyle and the rest are unchanged.
+- **Model A** (shared structure index): the new structure takes an index, so every later structure index shifts in every concern. Appending it at the end shifts nothing.
+
+That is an illustration of the two rules, not a measurement of a repository [Illustrative].
+
+Reading:
+- **Nesting is the "something like a namespace".** Each encapsulation level that counts its own children bounds how far an offset propagates. The deeper and more meaningful the nesting, the smaller the reach of a change [Implementation].
+- **Correspondence has to work per level.** To find what corresponds to an item under nesting, a reasoner works down the levels, not across one flat list: the configuration (by its key or shared order), then the container inside it, then the atom. The "above and below" boundary is the parent at each level [Unresolved: no profile or contract states this yet].
+- **Counting per parent is a contract rule today, but only `tree-codebase` implements it.** The `code-file` profile's counting rule is still D1, and stage 5 recorded its trade-offs [Contract; Deferred].
+
+## 10. Depth of addressing per application
+
+The same organization can be addressed at different depths. Which depth fits is a choice per application [Owner]:
+
+| Application | Depth that serves it | Evidence |
+|---|---|---|
+| MotionLab, ordinary development | The file (repository address) and its configurations, linked from NL documentation to code. Atomic addresses only where useful. Or comments only, with no addresses | Owner's clarification. MotionLab's `AGENTS.md` (§2–§3) says it "uses none of this machinery" today, and that operationalizing it in other domains "is open" [Implementation] |
+| Validator and React App source | NL section tokens on atomic comments; no structural-address lines | Stage 5 §3: no atomic comment carries CCPP's optional address line [Implementation] |
+| Builder | Every configured atomic occurrence, since users edit them one at a time | Living doc: an atomic component is "treated as atomic at the applicable level of interpretation" (Architectural Clarification §2, p. 14) [Owner, living doc] |
+| Doc Engine | Documents, sections, headings and blocks (§11) | React App Doc Engine contracts [Implementation] |
+
+Stage 4 §6.4's levels (file intent, semantic sections, atomic representation) are the same scale. The qualification in §16 applies: depth belongs to the application, not to the code.
+
+## 11. Documents, formatting and the Doc Engine
+
+**Formatting shows structure to readers.** An outline uses `I.`, `A.`, `i.`; nested lists use different bullets; documents use heading levels H1–H6. Each style shows a level of nesting and an order. The repository already has the matching concept:
+- Contract §6: a **marker** renders an ordinal and "never replaces it". A marker strategy is per occurrence type and "must not carry type, order or meaning a consumer must decode".
+- `tree-codebase` already renders folders as letters and files as numbers (contract §5.2).
+- Draft §10.1 item 3 keeps one canonical notation; "any alternate human-friendly representation is non-canonical display".
+
+So `I. / A. / i. / •` styles are marker strategies, one per level, over the same ordinals [Convention; Illustrative].
+
+Heading levels are different. A heading's level states its depth by convention, but HTML and Markdown let a document skip levels. The draft forbids skipped levels "in lineage semantics" (§8 rule 5). An `nl-document` profile would have to say whether depth comes from heading level, from nesting or from both. That falls under D2 [Unresolved]. The living doc's MVP catalog treats the heading level as an option of one text atom: `ui.text` has `as` with values `p`, `span`, `h1`–`h6` (MVP Atomic Catalog §2, p. 49) [Owner, living doc: MVP].
+
+**The Doc Engine contracts in the React App** (`doc/doc-engine/`, `d955ca3`):
+
+| Concept | Doc Engine carrier | Counterpart in the shared model |
+|---|---|---|
+| Identity | `contentId`, a namespaced key such as `docs.builder.logic.overview`; `id` "stable across refresh when source is unchanged" | Entity reference (contract §8) |
+| Location inside a document | `anchorId`, an "optional stable heading/block identifier" | Entity reference at section or block level, not a position |
+| Hierarchy | `parentId`, `childIds`; `content.headings[]`, `blocks[]` | Containment |
+| Graph | `relatedIds`, `links[]` with a `rel` type; the resolver reports "dangling links" without failing the batch | Explicit relationships; an unresolved reference is reported, not judged (stage 5 §6) |
+| Retrieval by meaning | `meta.keywords[]`, `conceptIds[]`, `intentTags[]` | Semantic evidence, separate from position |
+| Position | None: order is implied only by the order of `childIds` | `nl-document` profile, Proposed (contract §5.2; D2) |
+
+Implementation: `contentId` and `anchorId` appear 23 times in the React App's `src`, for example in `src/content/providers/docs.logic.ts` [Implementation].
+
+Reading:
+- **The Doc Engine keeps identity, hierarchy and relationships apart and has no positional address.** That is the same separation the shared contract makes (§8). The missing piece is the counterpart of `tree-codebase` for documents [Implementation].
+- **A link is a relationship, not a child.** A link to another document or anchor points across the hierarchy. It doesn't make the target a nested part of the source. The ContentNode schema keeps `relatedIds` apart from `childIds` [Implementation].
+- **Search can use both kinds of key.** An address retrieves a located section ("section 3.2 of this document"). Concept ids and keywords retrieve by meaning. They answer different queries, and neither replaces the other [Implementation; Illustrative].
+- **The living doc holds the idea of documentation as Calculogic data:** "Docs Projects", configurations as pages or topics, Knowledge holding the content, Results and ResultsStyle rendering it. It marks this "Later", with its own living doc and eventually its own repository (docs-engine planning section, pp. 143–145) [Owner, living doc: Later]. If adopted, documents would use the same organization as everything else, and their positions would come from the same foundation.
+
+## 12. Configurable options and meaning across languages
+
+**What the living doc records about options.** The MVP catalog defines each atom's properties with a type, allowed values and a default, plus events and accessibility requirements. Examples:
+- `ui.text`: `as` is an enum `p`, `span`, `h1`–`h6`, default `p`;
+- `ui.form`: `method` is `get` or `post`, default `get`;
+- `logic.on`: `event` is `onChange`, `onClick` or `onSubmit`, default `onClick`; `target` is a reference; `do` is an action list marked "engine-specific".
+
+Source: MVP Atomic Catalog §2, pp. 49–54 [Owner, living doc: MVP]. The JSON kit records where a choice came from (`origin: "ui:dropdown:checkbox"`), and the doc says exports "may include per-property comments when props originate from UI selections" (JSON Prototyping Kit §3, §6, pp. 24, 30) [Owner, living doc].
+
+**What it doesn't record.** What each choice means and what it changes. The difference between `as: "h1"` and `as: "p"` is a matter of document structure and accessibility. The difference between `get` and `post` is how the data travels. The catalog states the shape of an option, not its meaning or its effect. That is the Mad Lib knowledge the owner describes, and no source models it [Unresolved].
+
+**Measured: related operations in two unrelated languages are not interchangeable.** The script's "copy filesystem resources" step was compared with Python's nearest operation (scratch directories; Node `v22.23.5`, Python `3.13.18`):
+
+| Behavior | Node `fs.cpSync(src, dest, { recursive: true })` | Python `shutil.copytree(src, dest)` |
+|---|---|---|
+| Copying a directory | Needs `recursive: true`. Without it: `ERR_FS_EISDIR` | Recursive by definition; no option |
+| Destination already exists | Succeeds (merges) | Fails with `FileExistsError` unless `dirs_exist_ok=True` |
+| Destination's parents missing | Created (stage 3 §7) | Created |
+
+Reading:
+- **The same intent has different options with different meanings.** `recursive` exists only in Node, and `dirs_exist_ok` has no direct Node option [Implementation].
+- **Ordering constraints differ too.** In the script, `mkdirSync` before `cpSync` is harmless and not required (stage 3 §7). The same sequence in Python, `os.makedirs` then `copytree`, fails unless `dirs_exist_ok=True`. A "create the folder, then copy" pattern isn't portable as a sequence. Its correctness depends on each language's API semantics [Implementation].
+- **A shared semantic definition can still serve both.** A definition such as "copy filesystem resources" could have one responsibility and one meaning for "recursive", plus a separate representation per language. Each representation would carry its own options, defaults, constraints and ordering requirements. That is the owner's plugin point: a plugin can contribute a representation of an existing definition without asserting identical behavior [Owner; Illustrative].
+- **The concepts hold across unrelated languages.** Imports, declarations, calls, blocks, scopes and modules exist in JavaScript, Python and most other languages. The living doc's concept table maps primitive → atom, construct or block → container, inner scope → subcontainer, with an owner note that a Configuration is "like a concern-separated component" and a Project "like a module" (Programming Primitives & Constructs §1, pp. 31–32) [Owner, living doc]. The shared contract's `code-file` profile declares its occurrence kinds without naming a language (contract §5.2). Each language's syntax and semantics stay with that language, the upstream authority in #220's technology-binding rule [Contract; Owner].
+
+## 13. Meaning, terminology, expression and position
+
+The conversation separated several kinds of knowledge about one atom. Each already has, or lacks, an owner:
+
+| Kind of knowledge | Example (Copy files) | Owner today |
+|---|---|---|
+| Semantic responsibility | Copy filesystem resources | A reusable definition: catalog or plugin (§7), authority unresolved (CCPP §3.3.1) |
+| Configurable property and option meaning | "Recursive" copies a directory with its contents | Not modeled anywhere (§12) |
+| Language construct | A function call | The language (upstream) |
+| API implementation | `cpSync` from `node:fs` | The API (upstream); a per-language representation |
+| Natural-language description | "Copy the wasm runtime into `public/`" | NL documentation; terminology rules in `TerminologyScoping-Conventions-V1.md`; agreement checked by Lexical Coherence (future, contract §10) |
+| Words in names and text | "copy", "files" as lexemes | Linguistic Foundation: lexical identity under a language profile |
+| Structural occurrence | `A.C.1.c.2` | Structural Addressing |
+
+Reading:
+- **The Linguistic Foundation already stands apart from Naming.** It has its own shared contract and its own runtime under `linguistic-foundation/`. Its scope is the lexical identity of natural-language words, such as relating `rules` to `rule`. It doesn't own the meaning of programming constructs or APIs (Linguistic Foundation contract §2). It is the right home for the "terminology" row, not the "semantic responsibility" row [Contract; Implementation].
+- **The rows are related but independently variable.** One responsibility can have several APIs, several descriptions and many occurrences. One word can name different responsibilities in different scopes, which is what Terminology Scoping governs. The table is evidence for the owner's point that these must stay distinguishable. It proposes no model [Unresolved].
+
+## 14. What the Builder, plugins and Headless Engine draw on
+
+| Capability | What the living doc describes [Owner, living doc] | Foundation it depends on | Repository status |
+|---|---|---|---|
+| Builder | Authors configurations from atomic templates; "One IR … is the source of truth for all concerns" (Programming Primitives & Constructs §2) | Authored order and spatial synchronization (§3.3); identity; membership | No configuration data model; placeholder panels (stage 1–2 §1) |
+| Plugin architecture | Plugins "register components and behaviors"; a plugin-backed atomic palette; reserved `plugin::` ID prefix (pp. 21, 33, 187–188) | Definition identity and namespaces (§7); option semantics (§12) | No plugin contract |
+| Export | Ordered code plus comments generated from `meta` and `lineage` ("Lineage & Meta-to-Comment Rule", p. 30); "meta … provenance" fields "become inline code comments in each concern file" (p. 67); exporter auto-writes that are not atoms (p. 47) | Ordering coherence between authored and physical order (§4); counted versus carried content (§6) | None |
+| Cross-concern links | "Links never create structure; they synchronize semantics across concerns"; forward and reverse behavior "deterministic and traceable (origin, lineage)"; "manifestation linking" (`required: true` creates a validation rule), with manual rules taking precedence (pp. 36, 68–69) | Explicit, typed relationships (contract §8); stage 3's registry reference edges are the closest implemented typed relationship | Registry edges only, in the Validator |
+| Headless Engine | "A headless runtime that can execute the logic defined in the visual builder … a sandboxed JavaScript environment that runs the exported code" (p. 21); inner-to-outer resolution (§9) | Deterministic interpretation of the authored configuration: order, identity, reference resolution (stage 5 §5), scope | Deferred by the owner until the Validator's foundations mature [Owner] |
+| Doc Engine | Documentation as Calculogic data (§11) | The same organization, applied to documents | React App contracts and implementation (§11) |
+
+Reading:
+- **The export direction generates what CCPP asks developers to write by hand.** The living doc emits comments from `meta` and `lineage` at export. CCPP asks developers to write file headers, section headers and atomic comments in code. These are the two directions of §4.2 applied to annotation: generated from authored structure in the Builder, authored in the code elsewhere. One concept can serve both, if what a comment carries is defined once [Owner, living doc; Convention].
+- **The Headless Engine's dependence on the Validator is concrete.** It has to interpret an authored configuration deterministically: which item comes first, which reference resolves to what, which scope a name belongs to, and what is generated rather than authored. The Validator is developing each of these, in order: addressing and ordering authority (contract §6), reference resolution by form (stage 5 §5), identity kinds (contract §8), the separation of observation from judgment (stage 5 §6). That supports the owner's sequencing: Validator foundations first, engine later [Owner; Implementation].
+
+## 15. Development delegation and impact reasoning
+
+The owner's aim: a Validator that knows a codebase's organization can help a developer give an AI agent a bounded task, and can help check the result. The agent then doesn't have to rediscover the organization each time [Owner].
+
+| What a bounded task needs | Available today | Evidence |
+|---|---|---|
+| Who owns the area, and what is out of scope | Authored, in prose: both repositories' `AGENTS.md` (owners, "one bounded purpose per pull request", non-goals as "hard boundaries") | Validator and MotionLab `AGENTS.md` [Implementation] |
+| Which files make up the responsible configuration | Partly: configuration headers and NL §9 Assembly lists. 252 of 308 Validator source files carry no header | Stage 3 §4 [Implementation] |
+| Where each file is, deterministically | Yes: `tree-codebase` addresses | Contract §5.2; §2 here [Implementation] |
+| What a file is (role, placement) | Yes: Naming roles and Tree findings | Stage 5 §6 [Implementation] |
+| What depends on it | No runtime capability. Stage 3 measured direct relative imports with a script; transitive, dynamic, package and non-import dependencies are out of reach | Stage 3 §1, §5 [Implementation] |
+| Which documentation describes it, and whether that still matches | NL documents exist. NL↔Code correspondence checks are not current, and 12 of 26 Validator endpoints resolve by plain lookup | Contract §9.3; stage 5 §5 [Implementation] |
+| Which other concerns need matching changes | The configuration key and NL order, as conventions; no checker | §3 [Convention] |
+| Whether the change preserved the declared organization | Naming and Tree checks today. Membership, ordering and correspondence checks are future | Contract §9, §11 [Implementation; Target] |
+
+Reading:
+- **About half of what a bounded task needs is already deterministic:** location, file role, placement and ownership boundaries. The rest is authored prose today: membership beyond the headers, dependents, documentation correspondence and cross-concern counterparts [Implementation].
+- **Each missing item corresponds to an open foundation question:** membership (stage 3), dependency evidence (stage 3), correspondence (D2, D5) and ordering (§3–§4). So the delegation use case adds no new requirement. It is a consumer of the same foundations, and a useful test of whether they suffice [Implementation; Unresolved].
+- **Limits.** Organizational knowledge reduces structural mistakes: wrong placement, missed counterparts, unintended coupling. It doesn't establish that behavior is correct. Stage 5 §8 makes the same distinction between structural checking and semantic or behavioral verification [Implementation].
+
+## 16. Qualifications and questions
 
 **Qualifications to completed findings** (wording only; no measurement changes):
 
@@ -282,6 +440,10 @@ This is the gap the owner identified. It belongs to the overarching conceptual m
 4. **Relationship attachment.** At which levels, and on which parts of an occurrence, can relationships attach? With the relationship and identity decisions in synthesis §5.
 5. **Definition namespace.** What is the authority of catalog ids, and how do contributed definitions join it? It is linked to CCPP §3.3.1's unresolved `Catalog:` authority and to the plugin architecture. Not a Validator decision.
 6. **The conceptual model's composition section.** The model needs a section stating how the pieces in §8 compose, in both directions. O2 (adopted) and O8.
+7. **Correspondence per level.** Does correspondence under nesting work level by level, with the parent as the boundary of an offset (§9)? D1, D2 and D5 (#128).
+8. **Depth in documents.** Does an `nl-document` profile take depth from heading level, from nesting, or both, given that documents can skip heading levels (§11)? D2 (#128).
+9. **Option meaning.** Who owns the meaning and effect of a definition's configurable options, separately from their type and allowed values (§12)? With question 5; not a Validator decision.
+10. **What a comment carries.** Can the content of a CCPP comment be defined once, so the Builder can generate it from `meta` and developers can write it by hand (§14)? CCPP's owner; related to O4 and #220's CCPP rows.
 
 **Effect on #220 (O3/O4).** None of the questions changes who owns CCS, CSCS, CCPP or the addressing documents. The living doc's Universal Foundation §0.A calls the concern terms "metaphorical programming concerns — not literal framework layers or file types" (p. 1) [Owner, living doc]. That is evidence for O4's intended-applicability column, not an adopted rule.
 
@@ -289,14 +451,15 @@ The first question bears on O4: whether cross-configuration order is a general p
 
 The owner, with the reviewer, decides whether #220 should wait for this clarification or add a cross-reference to it.
 
-## 10. Not covered
+## 17. Not covered
 
 - Choosing a correspondence model, ordering contract, offset or namespace mechanism, or address grammar.
-- A plugin, exporter, Headless Engine or Builder data model.
+- A plugin, exporter, Headless Engine, Doc Engine or Builder data model.
+- Designing delegation tooling, impact analysis or a dependency graph (§15 records what exists).
 - Reading the Vision document or the Validator living document (§1). The Interface living doc was searched for the topics here, not reviewed whole.
 - Changing any convention, the draft grammar, the shared contract or #220.
 
-## 11. Verification
+## 18. Verification
 
 | Check | Command or method | Result |
 |---|---|---|
@@ -305,13 +468,18 @@ The owner, with the reviewer, decides whether #220 should wait for this clarific
 | Script relationships | `package.json` lines 7–10; `grep -rn mediapipe-wasm src` | `sync-wasm`, `predev`, `prebuild`; `visionRuntime.ts` lines 9 and 12 |
 | `Catalog:` ids | `grep -rhoE "Catalog: [a-zA-Z][a-zA-Z0-9.-]*" src` in the React App at `d955ca3` | 174 uses in 24 files; 94 distinct; 27 prefixes; all dotted. Validator `*.mjs`: 0 |
 | Living doc | `pdftotext -layout` on the supplied export; searched for order, sequence, address, namespace, plugin, exporter, catalog and Enneagram; sections cited were read in full | Pages computed from form feeds in the extracted text |
+| Offset reach | Positions recounted by hand for an inserted import and an appended declaration, under one flat counter and under the owner's nesting | 8 of 9 versus 2 of 9; 3 versus 0 |
+| Node and Python copy semantics | Scratch directories; Node `v22.23.5`: `cpSync` into an existing directory with `recursive: true`, and a directory without it. Python `3.13.18` (`-I`): `copytree` into an existing directory with and without `dirs_exist_ok`, and into a missing nested destination | Node: merges; `ERR_FS_EISDIR` without `recursive`. Python: `FileExistsError` without `dirs_exist_ok`; succeeds with it; creates missing parents |
+| Doc Engine | `doc/doc-engine/ContentNode-Schema.md`, `Contracts.md`, `Provider-Resolver-Contract.md` read at `d955ca3`; `grep -rn "anchorId\|contentId" src` | 23 occurrences in `src` |
+| Delegation evidence | Validator and MotionLab `AGENTS.md` read; stage 3 §1, §4, §5 | As cited in §15 |
 | Living-document definition | `HCAToolkit/.github` `profile/README.md` at `fb9b5ee`, lines 29–33 | Quoted in §1 |
 | MVP catalog ids against React App ids | ids matched in the MVP core section against the React App's 94 | 22 MVP core ids; 2 shared (`layout.group`, `layout.stack`) |
 | Convention text | read at `896ac82` | Draft §3.9, §4.3, §7; contract §5.2, §6.1, §7.1–§7.4, §8, §9; intent note §3, §5; CCS §1, §2, §5; CCPP §3.1–§3.3.1, §5; skeleton lines 105–155 |
 
 `npm test`, `npm run validate:tree` and `npm run validate:naming` results for this branch are recorded in the pull request.
 
-## 12. Revisions
+## 19. Revisions
 
 - `746409c`: first version.
-- Revision 2: adds the Interface (Builder) Living Doc, classified per the organization's definition of living documents (§1). Adds §3.3. Replaces the [Owner, not verified here] marks for the exporter auto-write layer and the MVP catalog with citations. Adds living-doc candidates to questions 1 and 2, and the §0.A terminology note to the #220 paragraph. No finding was reversed.
+- `0d1fa53`: adds the Interface (Builder) Living Doc, classified per the organization's definition of living documents (§1). Adds §3.3. Replaces the [Owner, not verified here] marks for the exporter auto-write layer and the MVP catalog with citations. Adds living-doc candidates to questions 1 and 2, and the §0.A terminology note to the #220 paragraph. No finding was reversed.
+- Revision 3: adds §9–§15. They cover how far offsets reach, addressing depth per application, documents and the Doc Engine, option meaning across languages (with a measured Node and Python comparison), meaning versus terminology versus position, the capabilities that draw on the foundations, and development delegation. Adds questions 7–10. Renumbers the former §9–§12 to §16–§19. No finding was reversed.
