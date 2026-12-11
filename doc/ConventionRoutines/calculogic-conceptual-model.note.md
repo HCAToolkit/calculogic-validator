@@ -2,8 +2,8 @@
 
 **Owner:** Calculogic Architecture (logical semantic ownership boundary, O1)
 **Stewardship:** maintainers of the Validator repository host, review and keep this document consistent. Stewardship does not decide meaning on the Validator product's behalf (O1/O2 proposal §3).
-**Status:** Proposed maintained reference under O2 (calculogic-validator#217). It becomes the maintained overarching conceptual model when the owner adopts it (§1.4).
-**Classification:** `Informative` as a whole while proposed (`DocumentContentClassificationConvention-V1.md`). Statements that restate an established convention, contract or decision keep the authority of their source, and the source governs (§1.3). §1.4 states what adoption would change.
+**Status:** Adopted maintained reference under O2: the owner adopted the overarching conceptual model reviewed at `d859888` and merged at `ce3afb3`, and its maintenance approach (§14) (#217 comment 7637098992).
+**Classification:** Authoritative for the shared conceptual definitions and relationships it presents as [Model], within the O1–O3 boundary; `Informative` for everything else (`DocumentContentClassificationConvention-V1.md`). Statements that restate an established convention, contract or decision keep the authority of their source, and the source governs (§1.3). Referenced intent, exploratory designs, illustrative examples and investigation findings keep their own classifications (§1.4).
 **Evidence base:** `doc/Audits/calculogic-conceptual-model-investigation.audit.md` (#222), the seven owner living documents, O1–O4, #209, #220, #221, and the conventions and contracts cited inline, at the revisions in §15.
 **Last reviewed:** 2026-12-11.
 
@@ -28,7 +28,7 @@ Statements carry short tags that say what kind of source supports them. The tags
 | **[Intent]** | Evidence of owner intent in a living document, at the maturity that document gives it | Operational authority; it guides design but binds nothing until adopted |
 | **[Exploratory]** | A proposed design in a living document | A commitment to that design |
 | **[Open]** | An unresolved question, routed in §13 | — |
-| **[Model]** | This document's own synthesis: a relationship drawn across sources that no single source states | Adopted meaning, until the owner adopts it (§1.4) |
+| **[Model]** | This document's own synthesis: a relationship drawn across sources that no single source states | Meaning beyond the O1–O3 boundary, or authority over any source it draws on (§1.4) |
 
 How to use them:
 - A statement may carry more than one tag when several kinds of source support it, or when it combines, say, an implemented behavior with an owner intent about where it leads. The tags then apply to the parts they name.
@@ -42,17 +42,15 @@ How to use them:
 - A statement repeated in several living documents is still one statement. Repetition is not authority.
 - A parallel drawn here between two capabilities is a parallel of principle. It is not a claim that they share a mechanism, a contract or a dependency.
 
-### 1.4 What this document owns, now and after adoption
+### 1.4 What this document owns
 
 [Decided] O1 makes Calculogic Architecture the semantic owner of the shared Calculogic conceptual model and of explicitly scoped shared conventions. O2 places the model in the Validator repository initially. O3 gives Calculogic Architecture the shared conceptual relationships between conventions and capabilities, without their capability contracts or implementation.
 
-**While proposed,** this document is `Informative` throughout.
-
-**Once the owner adopts it** as the maintained O2 reference, it is the authoritative statement of the shared conceptual definitions and relationships it presents as [Model], within the O1–O3 boundary. That is the responsibility Calculogic Architecture already holds; adoption gives it a maintained text. Adoption would not:
+[Decided] The owner adopted this document as the maintained O2 reference (#217 comment 7637098992). It is the authoritative statement of the shared conceptual definitions and relationships it presents as [Model], within the O1–O3 boundary. That is the responsibility Calculogic Architecture already holds; adoption gives it a maintained text. Adoption does not:
 - transfer authority over any capability contract (Structural Addressing, Linguistic Foundation, bridge contracts, Naming and Tree specifications), runtime mechanism, registry or consumer policy;
-- turn [Intent], [Exploratory] or [Finding] statements into requirements;
+- turn [Intent], [Exploratory] or [Finding] statements, or Illustrative examples, into requirements; they keep their existing classifications;
 - change any convention's text, which keeps its own owner declaration until the separately scoped declaration slices (#220 §8);
-- resolve any [Open] question.
+- resolve any [Open] question or deferred decision.
 
 Capability-specific facts stay `Informative` here in every case: this document reports them and the owning capability governs them.
 
@@ -83,7 +81,7 @@ Three words in that sentence carry the architecture:
 
 ### 2.4 Why one ecosystem: the central synthesis
 
-[Model] Grounded in the owner's intent (§2.1–§2.3) and the completed investigations (#209, #221, #222), this document proposes the following as the central explanation of Calculogic. It is a proposed synthesis, not an adopted definition.
+[Model] Grounded in the owner's intent (§2.1–§2.3) and the completed investigations (#209, #221, #222), this document states the following as the central explanation of Calculogic. Proposed in #223 and adopted by the owner (#217 comment 7637098992), it is the shared definition of Calculogic's purpose within the O1–O3 boundary.
 
 > **Calculogic seeks to make the implicit organization, meaning, relationships and reasoning involved in constructing and understanding systems explicit, inspectable, configurable and reusable.**
 >
@@ -327,7 +325,7 @@ Where they differ:
 | **Linguistic Foundation** | Lexical identity under language profiles | [Established] shared contract; [Implemented] Stage 1 with the `english` profile | [Intent] Option spaces and agnostic coordination concepts (Validator LD §4.6; #222 DISC-06) |
 | **Documentation Engine** | Governed, deterministic document discovery | [Implemented] `@calculogic/doc-engine` in the React App at `d955ca3`: a content provider registry and parsing of namespaced content references, which the app's content drawer uses to resolve `docs:<id>` payloads (`calculogic-doc-engine/README.md`; React App `README.md`) | [Exploratory] The governed discovery ecosystem: typed artifacts, governed concepts, deterministic ranking (Documentation Engine living document) |
 | **Database** | Persisting domains, artifacts, knowledge and community contributions | Nothing | [Exploratory] v0.1 design |
-| **Calculogic Architecture** | The shared conceptual model and the relationships between conventions and capabilities | [Decided] O1–O3; the scoped conventions | This document, on adoption |
+| **Calculogic Architecture** | The shared conceptual model and the relationships between conventions and capabilities | [Decided] O1–O3; the scoped conventions; this document, adopted (#217 comment 7637098992) | Separately scoped refinements |
 
 [Intent] The living documents state their own boundaries: "Interface doc = how authors build and what the editor guarantees"; Engine/API = how the AST runs, stores and reports; Plugins = how third parties extend. [Finding] Two scope declarations in those documents were copied and name the wrong repository (#222 DISC-01).
 
@@ -600,7 +598,7 @@ Terms are scoped (`TerminologyScoping-Conventions-V1.md`). Different terms in di
 
 | Content | Owner | Status in this document |
 |---|---|---|
-| Shared conceptual definitions and relationships ([Model]) | Calculogic Architecture | Proposed; authoritative within O1–O3 once adopted |
+| Shared conceptual definitions and relationships ([Model]) | Calculogic Architecture | Authoritative within O1–O3, adopted (#217 comment 7637098992) |
 | Restated conventions ([Established]) | Each convention, until its owner declaration says otherwise | Reported |
 | Capability contracts and behavior ([Established], [Implemented]) | Each capability | Reported; the capability governs |
 | Owner intent and designs ([Intent], [Exploratory]) | The owner, in the living documents | Evidence; not requirements |
@@ -628,12 +626,12 @@ This document references open questions; it does not resolve them.
 
 ## 14. Maintenance
 
-[Draft-Assumption] Until the owner decides otherwise:
-- **Who.** Calculogic Architecture owns the meaning; the Validator repository's maintainers steward the text. A change records whether it changes shared meaning or only wording.
-- **When to revise.** When an owner decision adopts, changes or closes something this document cites; when a cited convention or contract changes; when the owner's living documents change in a way that affects an [Intent] or [Exploratory] statement; when an [Open] question is resolved; when an [Implemented] statement is re-verified at a new revision.
-- **How.** One bounded change per pull request, with independent review. Cite sources at pinned revisions (§15). Promoting a statement's tag, for example from [Intent] to [Established], requires the source that establishes it.
-- **Location and role.** This file sits with the general conventions, as the adopted P2 proposed ("alongside the general conventions"), without moving any existing document. Its filename role is `note` (`FileNamingMasterList-V1_1.md`): bounded explanatory documentation recording context and rationale, which matches its explanatory content. Its final place in the documentation index and folder layout, and any later change of role, belong to the separately scoped index, layout and documentation-organization slices (O3/O4 directions 3 and 6).
-- **Distribution.** The package distribution is unchanged: the `note` suffix keeps this file out of `@calculogic/validator` (`README.md`, "Packaged documentation"). Shipping it would be a separate distribution decision, because it cites audits and living documents the package does not contain.
+[Decided] The owner adopted this maintenance approach (#217 comment 7637098992):
+- **Who.** Calculogic Architecture owns the meaning; the Validator repository's maintainers provide its initial stewardship of the text. A change records whether it changes shared meaning or only explanatory wording.
+- **When to revise.** When an owner decision adopts, changes or closes something this document cites; when a cited convention or capability contract changes; when implementation evidence changes; when the owner's living documents change in a way that affects an [Intent] or [Exploratory] statement; when an [Open] question is resolved; when an [Implemented] statement is re-verified at a new revision.
+- **How.** One bounded change per pull request, with independent review. Cite sources at pinned revisions (§15). Preserve source authority, implementation maturity and unresolved questions: promoting a statement's tag, for example from [Intent] to [Established], requires the source that establishes it.
+- **Location and role.** The `note` role and this initial location are accepted. This file sits with the general conventions, as the adopted P2 proposed ("alongside the general conventions"), without moving any existing document. Its filename role is `note` (`FileNamingMasterList-V1_1.md`): bounded explanatory documentation recording context and rationale, which matches its explanatory content. Its final place in the documentation index and folder layout, and any later change of role, remain separately scoped decisions, belonging to the separately scoped index, layout and documentation-organization slices (O3/O4 directions 3 and 6).
+- **Distribution.** The package distribution remains unchanged: the `note` suffix keeps this file out of `@calculogic/validator` (`README.md`, "Packaged documentation"). Shipping it would be a separate distribution decision, because it cites audits and living documents the package does not contain.
 - **Extraction.** Deferred until justified (O1/O2).
 
 ## 15. Sources and revisions
@@ -662,3 +660,4 @@ A statement's evidence holds at the revision listed. Later revisions of these so
   - §2.4 and §3.9 distinguish explicitly authored, deterministically derived, interpreted, inferred and unresolved knowledge, without introducing an evidence classification contract; §2.4, §7.1 and §7.2 separate the Validator's implemented interpretation from its intended semantic and relationship recovery.
   - §10.3 states that naming and placement supply evidence of role, concern and possible relationships but do not establish configuration membership, keeps membership, nesting and correspondence distinct, and states which parts of the configuration's organization the Validator checks today.
   - §2.4, §5.2 and §9 qualify planned responsibilities so they do not read as implemented behavior.
+- **Adoption.** Records the owner's adoption (#217 comment 7637098992) of the model reviewed at `d859888` and merged at `ce3afb3` (#223), and of its maintenance approach. Updates the header's status and classification, the [Model] row of §1.2, §1.4, §2.4, the Calculogic Architecture row of §5.1, the [Model] row of §12, and §14 from Draft-Assumption to [Decided]. No other content changes: intent, exploratory designs, illustrative examples and findings keep their classifications; the `note` role, location, package distribution and capability contracts are unchanged.
