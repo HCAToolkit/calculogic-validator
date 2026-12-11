@@ -5,7 +5,8 @@
 - **Proposal for owner review (#217).** Every proposal here is a Draft-Assumption (`DocumentContentClassificationConvention-V1.md`). Nothing is adopted; O3 and O4 stay open until the owner records a decision in #217.
 - **Basis.** The owner adopted P1 and P2 of `calculogic-architecture-ownership-proposal.audit.md` in #217: Calculogic Architecture is the logical semantic ownership boundary for the shared conceptual model and explicitly scoped shared conventions, under that proposal's inclusion criteria (§4.3) and authority boundaries (§5).
 - **Evidence.** The nine documents of stage 6's preliminary general set, read section by section on `main` at `896ac82`, and the stage 5 §9 reading of CCS. Stage 6 and stage 5 govern where a finding differs.
-- It changes no document, convention, owner statement, index entry, registry, runtime behavior, package, pin or consumer repository. Each change it implies is a separately scoped follow-up (§7).
+- It changes no document, convention, owner statement, index entry, registry, runtime behavior, package, pin or consumer repository, and it establishes no annotation requirement. It introduces no schema, registry or classification machinery: the dimensions below are ordinary table columns. Each change it implies is a separately scoped follow-up (§8).
+- Revised after independent review (§10).
 
 ## 1. The two decisions
 
@@ -16,116 +17,185 @@
 
 ## 2. Findings that shape the answer
 
-- **Whole documents rarely have one owner.** Of the nine documents, four hold content for more than one owner or applicability (CCS, CCPP, the NL skeleton, the master list), and one belongs mainly to another owner (the addressing draft) [Implementation].
-- **Fact-level ownership already exists.** The master list's "Semantic authority and synchronization" table gives each taxonomy fact one owner and lists its dependent copies; its "Validator taxonomy compatibility" section states that the list "owns taxonomy semantics" and "does not own the runtime role inventory" [Convention].
+- **Documents mix owners, scopes and kinds of content.** Of the nine documents, five combine shared meaning with technology-specific material, procedures or other owners' content (CCS, CCPP, the NL skeleton, NL-First Workflow, the master list), and one belongs mainly to another owner (the addressing draft) [Implementation].
+- **Fact-level ownership already exists.** The master list's "Semantic authority and synchronization" table gives each taxonomy fact one owner and names its dependent copies: the usage-guidance sections and the registry `definition` fields depend on the Role Semantics Definitions entries. Its "Validator taxonomy compatibility" section states that the list "owns taxonomy semantics" and "does not own the runtime role inventory" [Convention].
 - **One owner statement exists.** The master list's status block reads "Owner: Calculogic Architecture / Repo Naming Contract". None of the other eight declares an owner (stage 6 §3) [Implementation].
-- **The addressing draft already scopes itself.** It is "authoritative for its own host/concern-slot grammar within its declared and closed scope", and the shared contract does not supersede it [Convention].
-- **CCS states its general principles in UI and React terms.** Stage 5 §9 read most first principles as general in intent with UI-specific definitions; folder mapping is React- and TypeScript-specific; Locality's `builder/configs/` and Folder Mapping's `src/configs/` differ within the document [Convention, Unresolved].
-- **Two file layouts disagree.** The NL skeleton's §9.1 layout is `/src/configs/[config-id]/[ConfigName]/[ConfigName].build-style.module.css` and siblings; CCS Folder Mapping is `src/configs/<configId>/<ConfigName>.build.module.css` and siblings. They differ in the extra `[ConfigName]/` folder and in the style-file role (`build-style` against `build`). Neither document refers to the other's layout [Convention, Unresolved].
+- **Some authority is explicitly unresolved.** CCPP §3.3.1 is an "Informative clarification" that "adds no new requirement, field or syntax", and states that the `Catalog:` vocabulary's "authority remains unresolved" [Convention].
+- **The addressing draft scopes itself.** It is "authoritative for its own host/concern-slot grammar within its declared and closed scope" [Convention].
+- **CCS states general principles in UI and React terms.** Stage 5 §9 read most first principles as general in intent with UI-specific definitions [Convention, Unresolved].
+- **The documented file layouts disagree** (§5) [Convention, Unresolved].
 
 ## 3. Proposed organization (O3)
 
-### 3.1 Granularity
+### 3.1 Independent dimensions
 
-Ownership is declared at the coarsest level that is true:
+Ownership is one of several things a classification records. They vary independently and are kept in separate columns.
 
-1. **Document level** where everything in a document has one owner and one applicability.
-2. **Section level** where a document holds sections with different owners or applicability.
-3. **Fact level** where one section holds facts with different owners. The master list's owner table is the model; no other document needs it today.
-
-A document is not assigned to Calculogic Architecture as a whole because most of it is shared meaning.
-
-### 3.2 Classes
-
-| Class | Meaning | Owner |
+| Dimension | Question | Values used here |
 |---|---|---|
-| **Shared, broad** | Shared meaning with no domain restriction stated | Calculogic Architecture |
-| **Shared, scoped** | Shared meaning with declared applicability, such as UI configurations | Calculogic Architecture, with the scope stated |
-| **Technology binding** | How shared meaning maps onto a particular language, framework or file layout | open (§5, question 1); proposed: Calculogic Architecture, scoped to that technology |
-| **Capability contract or guidance** | How a capability parses, evaluates, enforces or rolls out a convention | that capability, such as Naming |
-| **Other owner** | Content another owner already holds | that owner, such as Structural Addressing |
-| **Dependent copy** | A restatement of meaning owned elsewhere | follows its source; the master list's dependent-copy rules apply |
+| **Owner** | Who decides what this content means? | Calculogic Architecture; a capability (Validator Naming, Structural Addressing, Builder); a consumer (React App, MotionLab); upstream; unresolved |
+| **Responsibility** | What does the content govern? | shared conceptual model; shared convention; capability contract or guidance; product organization; working procedure; upstream semantics |
+| **Applicability** | Where does it apply? | broad; or a named scope (UI configurations, configuration work, TypeScript and React, CSS) |
+| **Content type** | What kind of text is it? | definition or rule; template; technology binding; procedure or checklist; example; reference to another document |
+| **Authority relationship** | Is it the source, or does it depend on one? | authoritative; dependent copy of a named source; informative clarification; draft |
+| **Declaration granularity** | At what level is the owner declared? | document; section; fact |
 
-Examples, templates and change-control text follow the owner of the content they illustrate or govern.
+A technology binding, for example, can be shared, scoped to TypeScript, owned by Calculogic Architecture and restated as a dependent copy elsewhere, all at once.
 
-### 3.3 Declaration form
+### 3.2 Granularity
 
-Proposed, for the follow-up slice to settle: reuse the master list's existing form, an `Owner:` line in the document's status block, and add one line per section that has a different owner or a scope, such as "Owner: Validator (Naming)" or "Scope: UI configurations". Fact-level tables are added only where a section needs them. The docs index records the owner beside the authority label.
+- Ownership is declared at the coarsest level that is accurate: a document, then a section, then a fact. The master list's owner table is the model for fact level.
+- **Ownership and applicability need not share a granularity.** A document can have one owner and sections with different scopes; a scope difference alone doesn't call for a separate owner declaration.
+- No document is assigned to Calculogic Architecture as a whole because most of it is shared meaning. Finer granularity is used only where a coarser classification would hide a material difference in owner, responsibility or authority.
 
-### 3.4 Section map of the general set
+### 3.3 Technology bindings: owner by responsibility
 
-| Document | Section or content | Class | Owner |
-|---|---|---|---|
-| **CCS** | see §4 | mixed | §4 |
-| **CCPP** | §1–§3 comment types, required fields, provenance; §5 NL alignment; §6 do and don't; §8 maintenance; §9 review checklist | shared, broad | Calculogic Architecture |
-| | §4 language and mapping (comment syntax per language; concern-to-file mapping) | technology binding | §5 q1 |
-| | §7 examples | illustrative | follows §3 and §5 |
-| | §10 addressing cross-reference | dependent reference | grammar: Structural Addressing; the token-to-address mapping stays D2 (#128) |
-| **CSCS** | whole document | shared, broad | Calculogic Architecture |
-| **General NL Skeletons** | template contract: the 1–10 structure and numbering; sections 1, 2, 9.3 and 10.1; semantic notes; split-migration policy and provenance continuity | shared, broad | Calculogic Architecture |
-| | 9.1 file structure and 9.2 `index.ts` assembly ("Implementation pattern only") | technology binding | §5 q1 |
-| | 10.2 export checklist (breakpoints, accessibility) | shared, scoped: UI configurations | Calculogic Architecture |
-| | concern sections 3–8 (Build through ResultsStyle) | shared, scoped: UI configurations | Calculogic Architecture; non-UI form is #192 |
-| | addressing and numbering notes | dependent reference | grammar: Structural Addressing |
-| | paths such as `doc/nl-config/` | host-relative path | stage 6 §9; unchanged |
-| **NL-First Workflow** | NL precedence over code; the generation order | shared, scoped: configuration work | Calculogic Architecture |
-| | the paths and the AI checklist's file names | host-relative | stage 6 §9 |
-| **Document Content Classification** | whole document | shared, broad | Calculogic Architecture |
-| **Terminology Scoping** | `canonical_*` terms; usage guidance | shared, broad | Calculogic Architecture |
-| | `address_host` | shared term for another owner's concept | Calculogic Architecture names the term; Structural Addressing owns the grammar it refers to |
-| | `ui_host_surface`, `host_owner` | shared, scoped: UI host composition | Calculogic Architecture |
-| **Addressing draft** | grammar, host letters, concern slots, nesting, examples, deferred decisions | other owner | Structural Addressing, React App scope, as the draft states; O5 unchanged |
-| | the conceptual need to locate nested occurrences | shared, broad | Calculogic Architecture (stage 6 §11.2); no text in the draft moves |
-| **Naming master list** | status block, purpose, scope and adoption policy, legacy migration and rename policy, filename grammar, segment definitions, concern versus role versus format, delimiter rules, role and category taxonomy, agnostic core meanings, role semantics, decision rubric, semantic naming rules, parsing rules as convention, provenance-token normalization, examples, allowed special cases, rename impact checklist | shared, broad | Calculogic Architecture (already stated) |
-| | Validation Rules V1; Validator Rollout Guidance | capability guidance | Validator (Naming), dependent on the list's meaning |
-| | Suggested Initial Active Role Set | adoption guidance | Validator (Naming), as Builtin policy advice; each consumer decides adoption |
-| | Role to Extension Guidance ("Recommended, Non-Binding") | technology binding | §5 q1 |
-| | runtime category, runtime eligibility, runtime meaning assignment | capability fact | the resolved Naming registry set, as the list's owner table already states |
-| | Change Control Rules; Change Policy V1 | procedure spanning both | follows the owner table: semantic changes originate in the list, registry changes implement them |
+Technology specificity alone neither assigns a binding to Calculogic Architecture nor excludes it. The owner follows the responsibility the binding governs:
+
+| A binding that… | Owner |
+|---|---|
+| defines how shared meaning is represented in a technology, for any Calculogic codebase using it, and meets the adopted inclusion criteria | Calculogic Architecture, scoped to that technology |
+| places files or code within one product's own tree | that product (consumer) |
+| defines how a capability interprets, checks or generates content | that capability |
+| is the technology's own language or API semantics | its upstream project |
+
+Examples: the mapping of concerns onto TypeScript and CSS file kinds, and comment syntax per language, are shared bindings. A product's folder placement belongs to the product. How Naming reads file extensions belongs to Naming. How a Builder generates TypeScript belongs to the Builder.
+
+### 3.4 Section map
+
+Rows are split only where a dimension differs materially. "CA" is Calculogic Architecture.
+
+| Document | Content | Owner | Responsibility | Applicability | Content type | Authority |
+|---|---|---|---|---|---|---|
+| **CCS** | see §4 | | | | | |
+| **CCPP** | §1 purpose; §2 comment types; §3 the atomic comment as a compressed NL projection anchored on an NL section number | CA | shared convention | configuration code | definition or rule | authoritative |
+| | §3.1–§3.7 required fields and line formats | CA | shared convention | configuration code | rule | authoritative; classification adds no requirement |
+| | §3.3.1 annotation dimensions | CA | shared convention | configuration code | clarification | informative, as it states |
+| | `Catalog:` vocabulary | **unresolved** | — | — | — | unresolved, as §3.3.1 states; this proposal doesn't assign it |
+| | §4 comment syntax per language and concern-to-file mapping | CA | shared convention | named languages | technology binding | authoritative for syntax; the concern-to-file sentence restates CCS Folder Mapping |
+| | §5 NL alignment; §6; §8; §9 | CA | shared convention | configuration code | rule, checklist | authoritative |
+| | §7 examples (TS, CSS) | CA | shared convention | TypeScript, CSS | example | illustrative |
+| | §10 addressing cross-reference | Structural Addressing for the grammar | — | — | reference | the token-to-address mapping stays D2 (#128) |
+| **CSCS** | whole document | CA | shared convention | broad | rule, checklist | authoritative |
+| **General NL Skeletons** (Configuration-Level and ProjectShell-Level alike) | 1–10 structure and numbering; the purpose, contracts, concern, assembly and passes sections as template slots | CA | shared convention | configuration work | template | authoritative |
+| | Semantic Notes: configuration as semantic module, atomic components, hierarchical types, orthogonality | CA | shared conceptual model | broad | definition | authoritative; restates CCS |
+| | Semantic Notes: `src/configs/…`, `src/projects/…`, CSS-module file names | open (§5) | product organization or shared binding | TypeScript and React | technology binding | in the §5 reconciliation scope |
+| | §2.1 "TypeScript Interfaces": the slot for the configuration's data model is shared; the TypeScript interface form is a binding | CA | shared convention | slot: broad; form: TypeScript | template; technology binding | authoritative |
+| | §2.3 dependencies "UI libs", "Routing"; concern sections 3–8 | CA | shared convention | UI configurations | template | authoritative |
+| | §9.1 file structure | open (§5) | product organization or shared binding | TypeScript and React | technology binding | in the §5 reconciliation scope |
+| | §9.2 `index.ts` assembly | CA | shared convention | TypeScript and React | technology binding | authoritative |
+| | §10.2 export checklist (breakpoints, accessibility) | CA | shared convention | UI configurations | checklist | authoritative |
+| | addressing and numbering notes | Structural Addressing for the grammar | — | — | reference | draft-aligned |
+| **NL-First Workflow** | NL precedence: no code that the NL skeleton doesn't describe first; NL updated before code | CA | shared convention | configuration work | rule | authoritative |
+| | "Implementation reminder": concern-to-file kinds | CA | shared convention | TypeScript, CSS | technology binding | dependent copy of CCS Folder Mapping |
+| | `doc/nl-config/`, `doc/nl-shell/`, `src/builder/...` | open (§5) | product organization | host repository | path | in the §5 reconciliation scope |
+| | §0–§2 steps and enforcement checklist, addressed "For AI / You" | CA for the steps' convention content | working procedure | configuration work | procedure | whether it is shared development governance stays with O10 |
+| **Document Content Classification** | whole document | CA | shared convention | broad | definition | authoritative |
+| **Terminology Scoping** | `canonical_*` terms; usage guidance | CA | shared convention | broad | definition | authoritative |
+| | `address_host` | CA for the term | shared convention | addressing | definition | the grammar it names stays Structural Addressing's |
+| | `ui_host_surface`, `host_owner` | CA | shared convention | UI host composition | definition | kept with the other terms; bounded scope is no reason to move them |
+| **Addressing draft** | grammar, host letters, concern slots, nesting, examples, deferred decisions | Structural Addressing | capability contract | React App scope, as it states | rule | authoritative within its scope; O5 unchanged |
+| | the conceptual need to locate nested occurrences | CA | shared conceptual model | broad | — | no text in the draft moves (stage 6 §11.2) |
+| **Naming master list** | status block, purpose, scope and adoption policy, filename grammar, segment definitions, concern versus role versus format, delimiter rules, role categories, surfaces, agnostic core meanings, meaning assignments, governance validity rule, semantic naming rules, parsing rules as convention, provenance-token normalization, allowed special cases | CA | shared convention | code files | definition or rule | authoritative |
+| | Role Semantics Definitions entries | CA | shared convention | code files | definition | authoritative for role meaning, as the owner table states |
+| | usage-guidance sections (Primary Concern, Structural / Composition, Integration / Support, Optional / Future Roles) | CA | shared convention | code files | guidance, examples | **dependent copy** of the entries; adds guidance, never meaning |
+| | registry `definition` fields for roles, categories, agnostic core meanings | Naming | capability contract | runtime | summary | **dependent copy**, as the owner table states |
+| | runtime category, runtime eligibility, runtime meaning assignment | Naming (resolved registry set) | capability contract | runtime | fact | authoritative, as the owner table states |
+| | Validation Rules V1; Validator Rollout Guidance | Naming | capability guidance | Validator | guidance | depends on the list's meaning |
+| | Suggested Initial Active Role Set | Naming | capability guidance | adoption | guidance | advice; each consumer decides adoption |
+| | Role to Extension Guidance ("Recommended, Non-Binding") | CA | shared convention | named languages | technology binding | non-binding, as it states; Naming's reading of extensions is Naming's |
+| | legacy migration and rename policy; rename impact checklist; examples | CA | shared convention | code files | procedure, example | authoritative; examples illustrative |
+| | Change Control Rules; Change Policy V1 | CA, with Naming for registry steps | procedure spanning both | — | procedure | follows the owner table: semantic changes originate in the list, registry changes implement them |
 
 Validator product contracts (suite contracts, report schema, rule ids, helper areas, config spec, slice specs) are not in the general set and stay Validator-owned without change.
 
-## 4. CCS: general, UI-scoped and React-specific content (O4)
+### 3.5 Declaration form (recommended, not adopted)
 
-Three tiers, following stage 5 §9.
+Explicit owner declarations in the authoritative documents, reusing the master list's `Owner:` line. Section- or fact-level qualifications only where §3.2 calls for them. Scope declared separately from owner where applicability differs. The format is settled in the declarations slice (§8).
 
-| Tier | CCS content | Class |
+## 4. CCS: established content and intended applicability (O4)
+
+Three tiers, following stage 5 §9. For the general tier, the established text and the broader intended applicability are recorded separately: adopting O4 records the intended scope and owner of each principle; it doesn't redefine how existing requirements apply to every codebase. How a principle applies to non-UI code stays with #192, and ordering and addressing contracts stay with Structural Addressing (D1–D6).
+
+### 4.1 General principles
+
+| Principle | Established today (CCS text) | Intended applicability (owner philosophy, not yet a rule) |
 |---|---|---|
-| **General principles** | Configuration is semantic, not a file; NL skeleton as the ordering source; concerns and hierarchical types are orthogonal; purity per concern (the principle); directional dependencies; locality (the principle); monotonic diffs; §2 configuration definition template; §3 atomic components; §4 "Knowledge is guidance, not behavior", "Results is where data ends", "Use the NL hierarchy to split or merge"; §5 promotion criterion (structure, reuse, lifecycle); §6 change management | shared, broad |
-| **UI configurations** | the six concerns as defined (DOM, CSS, state); Build as the structural source and the fallback order; anchors are stable; §4 "Structure vs interaction vs readout", "No structure in non-structural concerns"; §5 nesting through Build anchors | shared, scoped: UI configurations |
-| **React and TypeScript binding** | Folder Mapping (`src/configs/<configId>/<ConfigName>.build.tsx` and siblings, CSS modules, `.logic.tsx` for React hooks); Locality's folder paths | technology binding (§5 q1) |
+| Configuration is semantic, not a file | expressed through the six concerns and their files | a semantic module independent of how it is filed |
+| NL skeleton as the ordering source | concern-indexed numbering 3–8 | NL order organizes code; which code order it governs is open (stage 5 §4) |
+| Concerns and hierarchical types are orthogonal | the six concerns against Container, Subcontainer, Primitive | orthogonality of functional and structural axes |
+| Purity per concern | DOM, CSS and state rules | each concern keeps to its own responsibility |
+| Directional dependencies | Build → BuildStyle / Logic / ResultsStyle; Logic → Results; Knowledge depends on none | dependencies flow one way and never cycle; the concern edges are the UI instance |
+| Locality | a configuration "lives in its folder" under a stated root | semantic cohesion; the folder arrangement is a binding (§4.3, §5) |
+| Monotonic diffs | relies on NL order | changes stay additive and traceable |
+| §2 definition template; §3 atomic components | concern-labelled fields and rules | the template and the atomic model |
+| §4 "Knowledge is guidance, not behavior"; "Results is where data ends"; "Use the NL hierarchy to split or merge" | stated with UI examples | as stated |
+| §5 promotion criterion (structure, reuse, lifecycle) | promote nested to sibling | as stated |
+| §6 change management | NL first, then each concern in order; anchors preserved; per-PR acceptance | semantic consistency between NL and code is the principle; the NL-first sequence is the working procedure (O10 for its governance side) |
 
-Notes:
-- **Reach beyond UI.** Stage 5 §9 recorded that where CCS doesn't state a principle applies beyond UI, general applicability is an investigation reading or owner philosophy. Classifying a principle as shared, broad records the owner's intended applicability; it doesn't by itself define how the principle applies to non-UI code. That definition stays with #192 (non-UI applicability).
-- **The UI tier is not product-owned.** Under the adopted inclusion criteria, bounded applicability doesn't make a convention product-owned (ownership proposal §4.3).
-- **Locality, Folder Mapping and the skeleton layout.** `builder/configs/`, `src/configs/` and the skeleton's §9.1 layout stay unreconciled. Under this proposal the wording question belongs to Calculogic Architecture as the owner of both documents and is settled in its own wording slice; this proposal doesn't choose one.
+### 4.2 UI configurations (shared, scoped)
 
-## 5. Open questions for the owner
+The six concerns as defined (DOM, CSS, state); Build as the structural source and the "Logic → Knowledge → Results" fallback; stable anchors; §4 "Structure vs interaction vs readout" and "No structure in non-structural concerns"; §5 nesting through Build anchors. Bounded applicability doesn't make these product-owned (ownership proposal §4.3).
 
-1. **Technology bindings.** Who owns how shared meaning maps onto a technology: CCS Folder Mapping, the skeleton's §9.1–§9.2, CCPP §4, the master list's role-to-extension guidance? Options: (a) Calculogic Architecture, scoped to the technology; (b) the consumer that uses that technology, today the React App; (c) per binding. Proposed: (a), because the bindings say how the shared concern model is laid out in files, the Builder would generate files to them, and the Validator's naming guidance refers to them; none is React App product behavior. A binding stays explicitly scoped and can sit beside bindings for other technologies.
-2. **Declaration form.** Is the `Owner:` and `Scope:` line form (§3.3) acceptable, or should section ownership live in the docs index only?
-3. **Docs index.** Should the general conventions get their own index section, or an owner column beside the existing authority labels?
-4. **NL-First Workflow and governance.** The workflow defines NL precedence (shared meaning) and also reads as a working procedure. Classifying it as a scoped shared convention leaves O10 (shared development governance) to decide the procedure side.
-5. **Terminology Scoping's UI terms.** Keep `ui_host_surface` and `host_owner` in the shared document with a declared scope, or move their definitions to the React App's architecture documents later (a migration, separately scoped)?
+### 4.3 React and TypeScript binding
 
-## 6. What does not change
+| Content | Classification |
+|---|---|
+| Folder Mapping's concern-to-file kinds (`.build.tsx` structure, CSS-module styles, `.logic.ts` or `.logic.tsx` for hooks, `.knowledge.ts`, `.results.ts`) | shared binding, CA, scoped to TypeScript and React (§3.3) |
+| Folder Mapping's and Locality's folder roots | open: shared layout or product placement, decided in the reconciliation slice (§5) |
 
-- No document text, owner line, section marker or index entry is added by this proposal.
+## 5. Layout reconciliation scope
+
+Recorded as unresolved. This proposal selects no layout and changes no convention.
+
+| Source | Configuration layout | Shell layout | Style file role |
+|---|---|---|---|
+| CCS Folder Mapping | `src/configs/<configId>/<ConfigName>.build.tsx` | `src/shells/<shellId>/<ShellName>.build.tsx` | `.build.module.css` (configs); `.build.css` (shells) |
+| CCS Locality | "under `builder/configs/`" | "or `builder/shells/`" | — |
+| NL skeleton, Semantic Notes | `src/configs/<configId>/<ConfigName>.build.tsx`; bundles in `src/projects/<projectId>/` | — | `.build-style.module.css` |
+| NL skeleton §9.1, Configuration-Level | `/src/configs/[config-id]/[ConfigName]/` | — | `.build-style.module.css` |
+| NL skeleton §9.1, ProjectShell-Level | — | `/src/shells/[shell-id]/[ShellName]/` | `.build-style.module.css` |
+| NL-First Workflow | "concern files under `src/builder/...`" | — | — |
+
+The differences are the root (`src/configs/`, `builder/configs/`, `src/builder/`), an extra per-configuration folder level, and the style-file role (`build` against `build-style`). The reconciliation slice compares them against the intended semantic organization, current consumer layouts and the naming master list's role rules, not against which document seems more authoritative.
+
+## 6. Open questions for the owner
+
+The recommended directions come from the independent review. They are for owner consideration, not adopted decisions.
+
+| Question | Recommended direction |
+|---|---|
+| 1. Technology bindings | Owner per binding, by the responsibility it governs (§3.3) |
+| 2. Owner declarations | Explicit declarations in authoritative documents, with section- or fact-level qualifications where needed, and scope declared separately (§3.5) |
+| 3. Docs index | Group by responsibility, keeping owner and authority as separate information |
+| 4. NL-First Workflow | Distinguish its shared principles from its working procedure; the procedure's governance stays with O10 |
+| 5. Terminology Scoping | Keep the shared scoped terms together; don't migrate definitions because their applicability is bounded |
+| 6. Folder roots | Decided in the reconciliation slice, with the shared-layout-or-product-placement question (§4.3) |
+
+## 7. What does not change
+
+- No document text, owner line, section marker or index entry is added by this proposal, and no annotation requirement is created or widened.
 - The master list's owner table, its dependent-copy rules and O11 stay as they are.
 - Structural Addressing keeps the addressing draft and the shared contract; D1–D6 and O5 stay open and unchanged.
+- The `Catalog:` vocabulary's authority stays unresolved.
 - Validator product contracts, Naming and Tree specs and registries keep their owners.
-- Consumer repositories, their pointer wording and their copies (O6, O7) are untouched.
+- Consumer repositories, their pointer wording and their copies (O6, O7) are untouched. The adopted O1/O2 decision is unchanged.
 
-## 7. Follow-up slices if adopted
+## 8. Follow-up slices if adopted
 
 Each needs its own scope and review. None is authorized here.
 
-1. **Owner declarations (Validator repository, docs-only).** Add the `Owner:` and section `Scope:` lines to the nine documents as decided, without changing their rules.
-2. **Docs index.** Classify the general conventions and record their owners (question 3).
-3. **CCS and skeleton wording.** Reconcile Locality, Folder Mapping and the skeleton's §9.1 layout, and mark the three tiers in CCS's text.
-4. **Consumer wording.** Update "validator-owned" pointer text in the React App and MotionLab, each in its own repository (owner question 5 of the ownership proposal).
-5. **O7.** Pointer or checked copy for the React App's identical copies, now unblocked by O1.
+1. **Owner declarations (Validator repository, docs-only).** Add owner and scope declarations as decided, without changing any rule.
+2. **Docs index.** Record owners and responsibilities for the general conventions.
+3. **Layout reconciliation.** The §5 scope, including the folder-root question.
+4. **CCS and skeleton wording.** Mark the tiers and separate established text from intended applicability, after #192's non-UI applicability decisions where they bear on it.
+5. **Consumer wording.** Update "validator-owned" pointer text in the React App and MotionLab, each in its own repository.
+6. **O7.** Pointer or checked copy for the React App's identical copies.
 
-## 8. Verification
+## 9. Verification
 
-Section boundaries were read with `grep -nE '^#{1,3} '` on each document in `doc/ConventionRoutines/` at `896ac82`. Quoted text was checked at that revision: the master list's status block, "Semantic authority and synchronization" and "Validator taxonomy compatibility" sections; the addressing draft's §1–§2 scope note; CCS §1–§4; CCPP §1, §4, §5 and §10; the NL skeleton's opening notes and §9–§10; NL-First Workflow §0–§1; Document Content Classification §1–§3; Terminology Scoping §1–§5.
+Section boundaries were read with `grep -nE '^#{1,4} '` on each document in `doc/ConventionRoutines/` at `896ac82`. Quoted text was checked at that revision: the master list's status block, "Semantic authority and synchronization" and "Validator taxonomy compatibility" sections; the addressing draft's §1–§2; CCS §1–§6; CCPP §1, §3.3, §3.3.1, §4, §5 and §10; the NL skeleton's opening notes, Semantic Notes, §2 and §9–§10 in both templates; NL-First Workflow in full; Document Content Classification §1–§3; Terminology Scoping §1–§5. Layout strings in §5 were taken from CCS lines 37–46 and 66–69, NL skeleton lines 48–53, 264–270 and 457–463, and NL-First Workflow line 27.
+
+## 10. Revisions
+
+Revised after independent review of `3f3ae1c`: the six combined classes replaced by independent dimensions (§3.1); ownership and applicability granularity separated (§3.2); technology bindings owned per binding by responsibility (§3.3); section map refined for CCPP §3 and the unresolved `Catalog:` authority, the skeleton's §2.1 and Semantic Notes in both templates, NL-First Workflow, and the master list's dependent copies (§3.4); CCS established text separated from intended applicability (§4); layout reconciliation scope widened to NL-First Workflow, the Semantic Notes and the ProjectShell layouts (§5); recommended directions added (§6).
