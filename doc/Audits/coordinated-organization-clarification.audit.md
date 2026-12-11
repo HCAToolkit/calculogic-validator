@@ -13,6 +13,7 @@ For each point in the clarification, it records:
 - **Audit snapshot.** It changes no convention, contract, registry, runtime behavior, report shape or consumer repository.
 - **Findings** are Informative. **Questions** (§9) are Draft-Assumptions (`DocumentContentClassificationConvention-V1.md`).
 - **No new mechanisms.** It adopts no addressing grammar, correspondence algorithm, offset or namespace mechanism, plugin contract, exporter model or annotation requirement. Addresses quoted from the owner's examples are `Illustrative`.
+- **Living-document ideas are cited, not adopted.** Statements from the Interface (Builder) Living Doc keep the doc's own maturity labels and are not decisions, directions or implemented behavior (§1).
 - **Deferred decisions stay open.** D1–D6, O3–O11 and all #217 entries stay open. It records evidence for them.
 
 **Main results:**
@@ -26,12 +27,19 @@ For each point in the clarification, it records:
   - The draft grammar shares one structure index across concerns, behind a fixed concern slot. No offsets arise, but each concern's sequence has gaps where a structure has no content in that concern.
   - CCPP and the NL skeleton number each concern on its own and carry the configuration id (`cfg-…`) on section headers and atomic comments. Correspondence across concern files goes through that id, not through position.
 
-  The owner's stated model is continuous sequences per concern, with correspondence and offsets derived. It matches the second model's sequence shape, and it needs a shared ordered organization to derive from. That project-level order is the least specified part: CCPP requires section headers "in NL order", and no convention says what defines the order of configurations across a project.
+  The owner's stated model is continuous sequences per concern, with correspondence and offsets derived. It matches the second model's sequence shape, and it needs a shared ordered organization to derive from.
+- **The Interface (Builder) Living Doc holds ideas for that shared order, some labeled "established intent", none adopted; the repository's conventions state none of them (§3.3).**
+  - Within a Configuration, the authored Build order is canonical, and each concern view "projects that one structure".
+  - An entity's "relative position" must be identical in every tab where it appears.
+  - Across a project, the MVP Enneagram example orders configurations by owning concern.
+  - The doc explicitly defers "whether per-concern sequences are stored or derived", which is the owner's offset question.
+
+  CCPP still requires section headers "in NL order", and no repository convention says what defines the order of configurations across a project.
 - **Stage 5's "source order stays the addressing authority" holds within the `code-file` profile, and needs a scope qualification (§4).** It is that profile's ordering authority for physical occurrences. It is not the authority over how a configuration is organized: CCS already names the NL skeleton as the ordering source, and authored organization exists before generated code. At least two ordering layers are in play. The relation between them is ordering coherence under contract §9.
 - **The investigation followed one direction: from existing code to recovered organization (§4.2).** Stage 1–2 chose this deliberately, so that code-to-JSON wouldn't dictate the model. The owner's architecture also runs the other way: definitions are authored and organized first, then expressed as code, JSON and documents. The model has to support both directions. That is a qualification of scope, not a reversal of findings.
 - **Hierarchy and graph coexist, and relationship endpoints don't all sit in one addressed snapshot (§5).** In MotionLab, the script, `package.json` and the runtime consumer are tracked occurrences (`A.C.1`, `A.8`, `A.D.F.B.A.3`). The generated `public/mediapipe-wasm` is git-ignored and has no occurrence, and the package files sit in `node_modules`. Relationships can also attach below statement level, for example to one argument of `cpSync`. Stage 5 recorded argument-level reference evidence, but not where a relationship belongs as an organizing question.
-- **What counts in a sequence, and what is carried alongside it, is undecided and underrepresented (§6).** Content that is authored, supplied by a definition, introduced by a representation (generated) or derived can sit between counted items. No source classifies it.
-- **The definition vocabulary is open-ended in practice, and the repository has precedents for a core model with contributed content (§7).** The React App's atomic comments use 94 distinct `Catalog:` ids across 27 namespace prefixes, with no declared vocabulary. The Linguistic Foundation and the addressing profiles each own a shared model while profiles supply content. A definition namespace, an occurrence address and a relationship are three different things.
+- **What counts in a sequence, and what is carried alongside it, is undecided in the repository (§6).** Content that is authored, supplied by a definition, introduced by a representation (generated) or derived can sit between counted items. The living doc settles one case for its MVP: exporter auto-writes "are not atoms". No repository source classifies the rest.
+- **The definition vocabulary is open-ended in practice, and the repository has precedents for a core model with contributed content (§7).** The React App's atomic comments use 94 distinct `Catalog:` ids across 27 namespace prefixes, with no declared vocabulary. Only two of them (`layout.group`, `layout.stack`) are among the living doc's 22 MVP core ids. The living doc reserves a `plugin::` ID prefix and describes plugin-registered atomic templates. The Linguistic Foundation and the addressing profiles each own a shared model while profiles supply content. A definition namespace, an occurrence address and a relationship are three different things.
 - **The pieces exist, but no document states how they compose (§8).** This is the synthesis gap the owner identified. It falls under O2 (adopted: the overarching conceptual model belongs to Calculogic Architecture) and O8 (owner of the shared explanation of the reference scenario).
 
 ## 1. Sources, revisions and method
@@ -47,8 +55,18 @@ For each point in the clarification, it records:
 | HCAToolkit/calculogic-motionlab, tracked files | `202447b` | Reference script; `tree-codebase` addresses |
 | HCAToolkit/Calculogic_React_App `src/`, `doc/Architecture/ConfigurationArchitectureSummary.md` | `d955ca3` | `Catalog:` ids in practice; historical configuration and Mad Lib model |
 | Owner clarification relayed with the #220 review (2026-12-11) | — | The owner's model, examples and corrections [Owner] |
+| "Interface (Builder) Living Doc – Calculogic", 192-page export supplied by the owner (2026-12-11) | as supplied | The intended Builder model: Universal Foundation §0.6; Configuration Architecture §2.1; Architectural Clarification (October 2026) §2–§3; JSON Prototyping Kit §2, §3, §7; Programming Primitives & Constructs §1, §2, §4, §6–§8; MVP Atomic Catalog V1.0.0 §1–§3; MVP Enneagram Goal, NL and JSON views [Owner] |
 
-**Not read.** The owner's Enneagram conceptual project JSON, MVP Atomic Catalog and planning living documents (the Vision document and the Validator and Interface living documents) are not in any examined repository. Statements about them come from the owner's and the reviewer's descriptions and are marked [Owner, not verified here]. The shared contract (§3.2) already classifies the living documents as context, not repository authority.
+**Classification of the living doc.** HCAToolkit's organization profile (`HCAToolkit/.github`, `profile/README.md` at `fb9b5ee`) defines living documents. They "bring together evolving ideas, conceptual models, and research, alongside more developed design notes and specifications". They retain ideas that are relevant, might become useful or "are still uncertain". "An idea appearing in a living document is not necessarily an active direction, an approved decision, or an implemented feature."
+
+The shared contract (§3.2) likewise treats the living documents as "context, not repository authority", and they never override a repository specification. This audit therefore:
+- cites each statement with the maturity the doc itself gives it: "established intent", "Deferred", "Finalized", "Potentially for later", an MVP example, or unlabeled;
+- marks every such citation [Owner, living doc], with section names and page numbers of the supplied export;
+- treats none of them as adopted, current or binding.
+
+Where a living-doc statement differs from a repository source or from the owner's later clarification, both are recorded and neither is chosen.
+
+**Not read.** The Vision document and the Validator living document are not in any examined repository. Nothing here depends on them beyond what the intent note and contract already record.
 
 Classifications follow the earlier audits: [Convention], [Implementation], [Owner], [Unresolved], [Target]. Method and commands are in §11.
 
@@ -93,8 +111,30 @@ The owner's correction: sequences don't skip letters or numbers because somethin
 
 - **Sequence shape.** This matches Model B, not a literal reading of Model A at the configuration level [Owner; Convention].
 - **What correspondence needs.** Correspondence is derivable without authoring offsets when three things are known: membership (which configuration each per-concern item belongs to), the shared order of those configurations, and which concerns each configuration has. Offsets are then a consequence of the organization, as the reviewer noted. Model B already carries membership as the `cfg-id`, which acts as the namespace the owner describes. CCS §2's Concern Entry carries "Concerns present" [Convention].
-- **The missing piece is the shared order.** Within one configuration, the NL skeleton is the ordering source (CCS §1). Across configurations, CCPP requires "NL order", but nothing defines it. The skeleton header has a `Project:` field, which stage 1–2 §2.2 found nearly unused. CCS §5 defines nested versus sibling configurations, but not their sequence. The owner's Enneagram JSON is described as ordering a project's configurations by primary responsibility, with each configuration's concerns in their own sequence [Owner, not verified here]. No repository source states this [Unresolved].
+- **The missing piece in the repository is the shared order.** Within one configuration, the NL skeleton is the ordering source (CCS §1). Across configurations, CCPP requires "NL order", but no repository convention defines it. The skeleton header has a `Project:` field, which stage 1–2 §2.2 found nearly unused. CCS §5 defines nested versus sibling configurations, but not their sequence [Convention; Unresolved]. The living doc states this order (§3.3).
 - **Nesting multiplies the question.** Model B's key is per configuration. Corresponding nested encapsulations inside one configuration, across concern files, rely on NL section numbers (CCPP's bracket tokens). Stage 5 §3 found those many-to-one in the Validator (192 of 212 comments share a token) and nearly one-to-one in the React App [Implementation].
+
+### 3.3 What the Interface (Builder) Living Doc holds on order and correspondence
+
+All rows are [Owner, living doc]. The maturity column is the doc's own label.
+
+| Idea | Doc section (export page) | Maturity in the doc |
+|---|---|---|
+| "Within a Configuration, the sequence order is authoritative across all concerns. If an atomic or container appears in multiple tabs, its relative position must be identical everywhere." Downstream concerns "cannot reorder or reshape" Build | Universal Foundation §0.6, Spatial Synchronization (Engine Rule) (p. 3) | Unlabeled; part of the "Universal Foundation" |
+| "The canonical sequence is the authored Build order. Each concern view projects that one structure rather than owning an independent order." | Architectural Clarification §3 (p. 14) | "Established intent, with deferred details" |
+| "Whether per-concern sequences are stored or derived" | Architectural Clarification §3 (p. 14) | Deferred |
+| "Visual order in Build is the canonical sequence across all concerns and exports"; "Cross-tab sync: the same ref must maintain relative position wherever it appears" | Programming Primitives & Constructs §2, invariant 2 (p. 32); JSON Prototyping Kit §7 (p. 30) | "Non-negotiable" invariant in a draft spec; kit rule |
+| "The visual order of components inside each Configuration defines the compilation order across all concern files" | Configuration Architecture §2.1 (pp. 8–9) | Section headed "Finalized" |
+| A Configuration's elements "may be distributed across multiple files and concerns"; it "does not require one file per concern, nor does each file necessarily belong to only one Configuration". Membership is explicit; "matching positions across files do not by themselves establish" it | Architectural Clarification §2–§3 (pp. 13–14) | Established intent |
+| Persistent, namespaced IDs survive moves. "A structural position, such as a Validator-style address, is a separate, derived coordinate" | Architectural Clarification §3 (p. 14) | Established intent; the final ID format is Deferred |
+| Each Configuration JSON carries all six concern keys, each with a `sequence`, "with only the owning concern(s) populated". The project lists Build-owned configurations, then Workflow-owned, then Knowledge-owned, then Results-owned | MVP Enneagram Goal, JSON view (pp. 164, 187) | MVP example |
+
+Reading:
+- **The doc holds an answer to §3.2's missing piece, at idea level.** Within a configuration, order is authored, with Build as the reference. Each concern's sequence keeps the same relative order. Across a project, the MVP example orders configurations by owning concern. The repository's conventions carry none of this beyond CCS's "NL skeleton as the ordering source" and its no-Build fallback [Convention; Owner, living doc].
+- **"Relative position" fits the owner's offset model.** Identical relative order across tabs, with per-concern sequences that are continuous, implies derived offsets, not identical ordinals. "Stored or derived" is the doc's open form of that question.
+- **The JSON example looks like Model A.** It keeps every concern key present, even when empty, so the concern position is fixed. The owner's clarification looks like Model B: continuous per-concern sequences. Both may hold at different layers: concern presence fixed in the record, sequences per concern. That is a reading, not a reconciliation [Unresolved].
+- **The doc's strongest rule conflicts with observed practice.** "Relative position must be identical everywhere" is not met by stage 5 §4's legitimate code orders (parts before the whole; related declarations kept together). Read as a rule about the authored, Build-anchored sequence, it holds. Read as a rule about each file's physical order, it doesn't. This is the same two-layer distinction as §4.1, and the doc doesn't say which it means [Unresolved].
+- **Some configurations have no Build at all**, like the MVP's Workflow-, Knowledge- and Results-owned configurations. For them, "Build order is canonical" needs the project-level ordering or CCS's fallback. Neither repository source nor the doc states how the two combine [Unresolved].
 
 No mechanism is chosen here. Offsets, namespaces, explicit keys and containment rules may each contribute. The point is that both conventions already embody partial answers, so a future decision is a reconciliation, not a design from nothing.
 
@@ -159,7 +199,7 @@ Reading:
 |---|---|---|
 | Authored atomic component | `cpSync(from, to, { recursive: true })` as "Copy files" | Owner's example |
 | Definition-supplied structure | What an ES module import is, once per definition | Stage 4 §6.4 [Target] |
-| Representation-introduced (generated) structure | Exporter-written React imports, stylesheet imports, component or module shells | MVP Atomic Catalog [Owner, not verified here] |
+| Representation-introduced (generated) structure | Exporter-written React imports, stylesheet imports, component or module shells | MVP Atomic Catalog V1.0.0 §1, "Exporter auto-write layer": "These are not atoms … you never model them in the catalog" (p. 47) [Owner, living doc: MVP] |
 | Auxiliary content | File header, section headers, CCPP atomic comments, the script's leading comment, dependency and provenance notes | CCPP §3; stage 5 §7 didn't count the leading comment ("a granularity decision") |
 | Derived content | Values or links computed from other occurrences | Stage 3 §8 |
 
@@ -170,7 +210,9 @@ Reading:
 
 ## 7. Definitions, vocabulary and extension
 
-**In practice.** The React App's atomic comments at `d955ca3` carry 174 `Catalog:` references in 24 files: 94 distinct ids, all dotted, under 27 namespace prefixes. Examples are `layout.shell`, `navigation.tab`, `state.mutation` and `diagnostics.readout`. The Validator's sources carry none. CCPP §3.3.1 records that no canonical catalog vocabulary or ownership definition was identified, and that "its authority remains unresolved" [Implementation; Convention]. CCPP's and NL-First Workflow's examples use `layout.group`, which the owner's description of the MVP Atomic Catalog also includes [Owner, not verified here].
+**In practice.** The React App's atomic comments at `d955ca3` carry 174 `Catalog:` references in 24 files: 94 distinct ids, all dotted, under 27 namespace prefixes. Examples are `layout.shell`, `navigation.tab`, `state.mutation` and `diagnostics.readout`. The Validator's sources carry none. CCPP §3.3.1 records that no canonical catalog vocabulary or ownership definition was identified, and that "its authority remains unresolved" [Implementation; Convention]. CCPP's and NL-First Workflow's examples use `layout.group`. The living doc's MVP core catalog lists 22 ids, such as `ui.text`, `layout.group`, `logic.if`, `logic.on` and `kb.map`. Two of them, `layout.group` and `layout.stack`, occur in the React App's comments. It marks a further set (`meta.comment`, `system.anchor`, `system.doc-block`, …) as "Extended / optional" (MVP Atomic Catalog §2–§3, pp. 49–56) [Owner, living doc: MVP].
+
+The living doc also sketches namespaced ID patterns (`atom::{type}::{slug}`, `kb::{scope}::{type}::{key}`), with reserved prefixes `sys::`, `engine::` and `plugin::` (Programming Primitives & Constructs §4, p. 33). It names plugins that "register components and behaviors", and an atomic palette that is "plugin-backed" while Configurations are "DB-backed" (pp. 20, 187–188). The final ID format is Deferred in the same doc [Owner, living doc].
 
 **Precedents for an open model:**
 
@@ -234,14 +276,14 @@ This is the gap the owner identified. It belongs to the overarching conceptual m
 | Stage 4 §6.4: Level 2 is the proportionate candidate for the script's current documentation | Still holds for MotionLab's documentation. Different applications use different depths of the same organization, from file-level NL-to-code references to full atomic authoring in the Builder (owner's clarification). Depth is a choice per application, not a property of the code [Owner] |
 
 **Questions** [Draft-Assumption], each for its existing owner:
-1. **Cross-configuration order.** What defines the order of configurations within a project, which CCPP's "NL order" assumes? CCS's owner, with O4. It is related to the skeleton `Project:` field (stage 1–2 question 7).
-2. **Correspondence model.** Should cross-concern correspondence follow Model A, Model B or a mapping between them (§3)? D2 and the draft grammar's deferred decisions (#128).
+1. **Cross-configuration order.** What defines the order of configurations within a project, which CCPP's "NL order" assumes? The living doc's ideas are candidates: authored Build order, and ordering by owning concern in the MVP example (§3.3). CCS's owner, with O4. It is related to the skeleton `Project:` field (stage 1–2 question 7).
+2. **Correspondence model.** Should cross-concern correspondence follow Model A, Model B or a mapping between them (§3)? This includes the living doc's Deferred "stored or derived" question, and which layer its "relative position must be identical" rule governs (§3.3). D2 and the draft grammar's deferred decisions (#128).
 3. **Counted and carried content.** Which kinds of content (§6) take positions in a sequence, per profile? D1 and D2 (#128).
 4. **Relationship attachment.** At which levels, and on which parts of an occurrence, can relationships attach? With the relationship and identity decisions in synthesis §5.
 5. **Definition namespace.** What is the authority of catalog ids, and how do contributed definitions join it? It is linked to CCPP §3.3.1's unresolved `Catalog:` authority and to the plugin architecture. Not a Validator decision.
 6. **The conceptual model's composition section.** The model needs a section stating how the pieces in §8 compose, in both directions. O2 (adopted) and O8.
 
-**Effect on #220 (O3/O4).** None of the questions changes who owns CCS, CSCS, CCPP or the addressing documents.
+**Effect on #220 (O3/O4).** None of the questions changes who owns CCS, CSCS, CCPP or the addressing documents. The living doc's Universal Foundation §0.A calls the concern terms "metaphorical programming concerns — not literal framework layers or file types" (p. 1) [Owner, living doc]. That is evidence for O4's intended-applicability column, not an adopted rule.
 
 The first question bears on O4: whether cross-configuration order is a general principle or UI-scoped. #220 already keeps NL ordering's code-order contract and the addressing decisions open.
 
@@ -251,7 +293,7 @@ The owner, with the reviewer, decides whether #220 should wait for this clarific
 
 - Choosing a correspondence model, ordering contract, offset or namespace mechanism, or address grammar.
 - A plugin, exporter, Headless Engine or Builder data model.
-- Reading the Enneagram JSON, the MVP Atomic Catalog or the planning living documents (§1).
+- Reading the Vision document or the Validator living document (§1). The Interface living doc was searched for the topics here, not reviewed whole.
 - Changing any convention, the draft grammar, the shared contract or #220.
 
 ## 11. Verification
@@ -262,6 +304,14 @@ The owner, with the reviewer, decides whether #220 should wait for this clarific
 | `.gitignore` | read | `node_modules`, `dist`, `public/mediapipe-wasm` |
 | Script relationships | `package.json` lines 7–10; `grep -rn mediapipe-wasm src` | `sync-wasm`, `predev`, `prebuild`; `visionRuntime.ts` lines 9 and 12 |
 | `Catalog:` ids | `grep -rhoE "Catalog: [a-zA-Z][a-zA-Z0-9.-]*" src` in the React App at `d955ca3` | 174 uses in 24 files; 94 distinct; 27 prefixes; all dotted. Validator `*.mjs`: 0 |
+| Living doc | `pdftotext -layout` on the supplied export; searched for order, sequence, address, namespace, plugin, exporter, catalog and Enneagram; sections cited were read in full | Pages computed from form feeds in the extracted text |
+| Living-document definition | `HCAToolkit/.github` `profile/README.md` at `fb9b5ee`, lines 29–33 | Quoted in §1 |
+| MVP catalog ids against React App ids | ids matched in the MVP core section against the React App's 94 | 22 MVP core ids; 2 shared (`layout.group`, `layout.stack`) |
 | Convention text | read at `896ac82` | Draft §3.9, §4.3, §7; contract §5.2, §6.1, §7.1–§7.4, §8, §9; intent note §3, §5; CCS §1, §2, §5; CCPP §3.1–§3.3.1, §5; skeleton lines 105–155 |
 
 `npm test`, `npm run validate:tree` and `npm run validate:naming` results for this branch are recorded in the pull request.
+
+## 12. Revisions
+
+- `746409c`: first version.
+- Revision 2: adds the Interface (Builder) Living Doc, classified per the organization's definition of living documents (§1). Adds §3.3. Replaces the [Owner, not verified here] marks for the exporter auto-write layer and the MVP catalog with citations. Adds living-doc candidates to questions 1 and 2, and the §0.A terminology note to the #220 paragraph. No finding was reversed.
