@@ -166,6 +166,21 @@ Authority labels used in this index:
 - `doc/Audits/agnostic-core-meanings-and-style-inheritance.audit.md`
   **Authority:** audit snapshot. **Intended use:** decision record for #197, evaluating whether the agnostic core meanings and the concern-style inheritance model still represent `logic`, `results` and the style roles after #198–#200; records recommendations R1–R5 (definition refinements, the overlay rules and a governing meanings section) as draft assumptions, with no convention, registry or runtime change.
 
+- `doc/Audits/semantic-organization-foundations.audit.md`
+  **Authority:** audit snapshot. **Intended use:** #209 stages 1–2 (#210): configuration terminology and senses, semantic identity kinds, configuration boundaries outside UI code, and composition mechanisms; informative findings with questions as draft assumptions, no convention change.
+- `doc/Audits/relationships-and-evidence.audit.md`
+  **Authority:** audit snapshot. **Intended use:** #209 stage 3 (#211): relationship expression in the NL skeleton, membership carriers, authored statements against the import graph, registry reference edges as an existing typed relationship model, and the kinds of evidence behind relationships; no convention change.
+- `doc/Audits/representation-granularity.audit.md`
+  **Authority:** audit snapshot. **Intended use:** #209 stage 4 (#212): representation carriers and density, atomic-comment content and drift, when each form pays for itself, and the projections different consumers need; no annotation requirement or representation schema.
+- `doc/Audits/deterministic-reasoning-and-addressing.audit.md`
+  **Authority:** audit snapshot. **Intended use:** #209 stage 5 (#213): position, order and reference evidence, endpoint resolution rules, organizing knowledge the Validator already applies deterministically, and CCS, NL skeleton and CCPP across domains; D1–D6 stay open.
+- `doc/Audits/documentation-ownership-and-interoperability.audit.md`
+  **Authority:** audit snapshot. **Intended use:** #209 stage 6 (#214): ownership dimensions, convention meaning versus operational implementation, copies, distribution, versioning and pins; decisions O1–O11 and follow-up slices as draft assumptions, with no authority transfer.
+- `doc/Audits/semantic-organization-investigation-synthesis.audit.md`
+  **Authority:** audit snapshot. **Intended use:** concluding synthesis of #209 (#216): established findings across the six stages, areas 4 and 8, an index of open owner decisions (the source audits' decision records govern), and the routing to #192, #128 and #217.
+- `doc/Audits/calculogic-architecture-ownership-proposal.audit.md`
+  **Authority:** audit snapshot (Draft-Assumption proposal record; not itself a decision). **Intended use:** proposal P1 and P2 for O1 and O2 from #217 (#218): Calculogic Architecture as a logical semantic ownership boundary, its scope, inclusion criteria, exclusions and alternatives. Any owner decision on O1 and O2 is recorded separately in #217.
+
 ## 8) Maintenance note
 
 - When adding a new validator doc, classify it in this index using one of the authority labels above.
