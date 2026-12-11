@@ -27,14 +27,14 @@ This audit reads the seven owner living documents at a pinned revision, together
 - **Shared principles recur across independently owned mechanisms (§5.1).** Shared knowledge is owned independently; its applicability can be constrained explicitly; consumers interpret it for their own responsibilities; new knowledge can be contributed without redefining existing knowledge. Language profiles, addressing profiles, plugin adapters, concept domains and technology bindings each reflect some of these principles. They are analogous, not equivalent: selecting from defined options is a different act from contributing a construct no foundation defined. Whether a common pattern or mechanism is warranted is open (Q1).
 - **Four other principles recur across documents (§5.2–§5.5):**
   - identity is separate from position;
-  - derived views are projections, never authorities;
+  - a derived view does not acquire authority over the source facts it projects, although it may own representation-specific information;
   - membership, nesting and correspondence are different relationships;
   - concern, hierarchical level, representation and language are independent axes.
-- **Cooperation does not imply dependency (§7).** The documents describe capabilities that cooperate. Few required dependencies between them are established. Structural Addressing can locate occurrences without understanding their meaning; the Linguistic Foundation can define lexical identity without addressed occurrences. This independence is what allows separate repositories and extraction.
+- **Cooperation does not imply dependency (§7).** The documents describe capabilities that cooperate. Few required dependencies between them are established. Structural Addressing can locate occurrences without understanding their meaning; the Linguistic Foundation can define lexical identity without addressed occurrences. Independent ownership and extraction do not require the absence of dependencies: they require explicit, bounded, appropriately directed ones, on a reusable capability rather than on an entire product (§9).
 - **Shared activities are not shared ownership (§6).** Several capabilities validate, interpret or retrieve, each with its own bounded responsibility: the Validator evaluates codebase organization, the Engine evaluates configuration validity on IR, the Builder enforces authoring constraints. Knowledge as a concern, linguistic knowledge, governed concepts and persisted domain knowledge are four related uses of knowledge, not four homes of one responsibility.
 - **The Builder's own design shows the concepts working together (§8).** Generic atomic templates are cloned into domain-specific instances with lineage. Typed option sets back Mad-Lib sentences whose blanks map one to one to JSON fields. Cross-concern links are generated with an origin and stay reversible. The exporter writes structure that is never modeled as atoms. In the Enneagram project, every configuration is owned by one concern, and the same project is given as an NL view and a JSON view.
 - **The sequencing rationale is explicit and conditional throughout (§10).** The codebase comes first because it is the harder environment. Transfer to the platform is "a hypothesis, not a guarantee". Compatible evidence contracts "may be more valuable" than reused discovery algorithms; they are a promising transfer boundary, not an exclusive mechanism.
-- **Thirteen differences are recorded and classified (§13).** Some are contradictions, such as the copied "Repository: Interface" scope declarations and the four different Universal Foundation §0 texts despite their own alignment clause. Others are scope differences, terminology differences, unresolved alternatives or differences between intent and implementation, and may coexist.
+- **Thirteen differences are recorded and classified (§13).** Some are contradictions, such as the copied "Repository: Interface" scope declarations and the three differing living-document Universal Foundation §0 preambles despite their own alignment clause. Others are scope differences, terminology differences, unresolved alternatives or differences between intent and implementation, and may coexist. Terminology differences are recorded with their scope and perspective; they do not presume that every concept needs one universal term.
 
 ## 1. Context and authority
 
@@ -178,7 +178,7 @@ Whether these warrant a named common pattern, or a shared mechanism, is open (Q1
 
 Every document that discusses identity separates it from position. The documents differ on identifier vocabulary (DISC-04, DISC-07, DISC-11) but not on the principle.
 
-### 5.3 Derived views are projections, not authorities
+### 5.3 Derived views do not acquire authority over their sources
 
 - Vision §7: "Structural Addressing makes occurrences precisely locatable. Indexing and retrieval make them searchable. Linguistic and semantic capabilities help determine relevance" (line 262); the search index is a projection, not an authority (line 268).
 - Interface §3: "Each concern view projects that one structure rather than owning an independent order" (line 414).
@@ -186,7 +186,7 @@ Every document that discusses identity separates it from position. The documents
 - Engine: exports are pure functions of IR (line 697).
 - Validator LD: canonical truth versus derived views; policy truth versus observed evidence (opening model).
 
-The principle holds at five scales: search over occurrences, concern views over a configuration, editing views over a manifest, exported code over IR, and reports over registries.
+The principle holds at five scales: search over occurrences, concern views over a configuration, editing views over a manifest, exported code over IR, and reports over registries. It is about the source facts. A projection may still own information specific to its representation, such as a view's layout, an index's ranking data, an exporter's boilerplate (§8.5) or a report's presentation, without becoming the authority over what it projects.
 
 ### 5.4 Membership, nesting and correspondence are different relationships
 
@@ -242,7 +242,7 @@ The approved plan asks how these interact. The documents describe capabilities t
 | Structural organization | Containment and ordering (Collection → Project → Configuration → Container → Subcontainer → Atomic Component) | Concern organization: containment and ordering are defined per hierarchical level, and the concern is an independent axis (§5.5) | Interface 398–406, 957–1260; Plugins nesting rules; CCS |
 | Structural Addressing | Position and location of occurrences, per profile | Linguistic or semantic meaning of what it locates | Validator LD §4.5; Vision §3; shared contract |
 | Identity | Identification and continuity, independent of position | Positional addresses (§5.2) | Interface §3, 1030–1050, 2030–2050; Engine; Doc Engine |
-| Configurable definitions | Atomic templates, typed props and option sets, agnostic types, plugin manifests, registries | Existing concern categories, when a definition introduces new organizational knowledge (`newAgnostics`) | Interface 1536–1998, 1999–2315; Plugins; Validator LD registries |
+| Configurable definitions | Atomic templates, typed props and option sets, agnostic types, plugin manifests, registries | Not established. A new definition (`newAgnostics`, e.g. `logic.context_manager`) still uses an existing concern (Logic); no cited source shows a definition that introduces or bypasses a concern category | Interface 1536–1998, 1999–2315; Plugins; Validator LD registries |
 | Linguistic knowledge | Lexical identity and language options | Addressed occurrences: lexical identity can be defined and resolved for any word form | Validator LD §4.6; LF contract |
 | Semantic definitions | Meaning, behavior and constraints | Natural-language expression: meaning can be defined structurally (Knowledge tables, constraint definitions) | Interface Knowledge tab rules (2189); Doc Engine; Database |
 | Relationships | Membership, nesting, correspondence, cross-concern links, cross-domain links, bridges | Positional addresses: links in the Interface and Database designs use persistent IDs | Vision §5; Interface 1170–1190, 2316–2482; Database 158–168; #209 |
@@ -259,7 +259,7 @@ The approved plan asks how these interact. The documents describe capabilities t
 | Concern organization | Structural organization | [Conceptual cooperation] Each concern of a configuration references "the same container/component IDs" (Interface line 2149) | Interface JSON Rules §7 |
 | Validator | Builder output | [Optional dependency, future] Exported code is codebase input; the guardrail keeps platform IR out of the Validator | Validator LD 4007; Vision §10 |
 
-No required dependency between these areas is established by the documents examined. Independence is what allows each capability to be useful on its own: the Linguistic Foundation in an application that does not address structure, Structural Addressing without understanding meaning. Application-specific composition happens through explicitly established relationships and contracts.
+No required dependency between these areas is established by the documents examined. That is not a claim that they must stay free of dependencies. Independent usefulness (the Linguistic Foundation in an application that does not address structure; Structural Addressing without understanding meaning) is compatible with explicit, bounded dependencies where a consumer needs them. Application-specific composition happens through explicitly established relationships and contracts.
 
 Further observations:
 - **Vision §3's staged addressing depth parallels the Interface hierarchy.** "Between" (domain namespaces between file level and in-file) and "Future" (nested encapsulations, Builder atoms) parallel Project/Configuration and Container/Subcontainer/Atomic Component. Neither document draws the parallel.
@@ -282,7 +282,14 @@ This is the definition/instance distinction in concrete form: identity of the de
 
 - **Catalog entries declare typed props and option sets.** `ui.text.as` is an enum of `p`, `span`, `h1`–`h6`; `ui.button.variant` is `solid`, `ghost` or `link`; `ui.select.options` is a list of value/label pairs (lines 1612–1720).
 - **Mad-Lib sentences are a view over those fields.** The Natural Language view shows "Human-readable sentences with blanks/dropdowns for any customizable part (labels, ranges, operators, conditions, colors). Every blank maps 1:1 to a JSON field" (lines 2749–2751), e.g. "Show a slider labeled [ ] with range [ ]–[ ]".
-- **Options carry meaning beyond their value.** Choosing `h1` for `ui.text.as` changes heading level and document structure, not only a string; choosing a rating range changes what Logic can compute. The catalog records the option set; it does not record what each option means. That is the gap the Linguistic Foundation's "option spaces and promoted option identities" (Validator LD 4588) describe from the language side; the documents do not connect the two (Q10).
+- **Options carry meaning beyond their value.** Choosing `h1` for `ui.text.as` changes heading level and document structure, not only a string; choosing a rating range changes what Logic can compute. The catalog records the option set; it does not record what each option means.
+- **Several kinds of knowledge take part in one configured option,** each with its own owner (illustrative, using `ui.text.as = h1`):
+  - the reusable definition declares the configurable property, its supported options and its constraints (the catalog);
+  - the upstream language or technology defines what the option actually means (HTML defines a level-one heading);
+  - linguistic knowledge supports the human-readable expression of the choice (the Mad-Lib sentence);
+  - configuration Knowledge may supply domain-specific data or constraints;
+  - the Builder presents the choice and records the configured value.
+- **The Linguistic Foundation's option spaces are a parallel, not an owner.** Its "option spaces and promoted option identities" (Validator LD 4588) reflect related principles (§5.1) from the language side. That parallel does not make it the owner of programming-option semantics, and no expansion of its current contract is implied. How these kinds of knowledge cooperate, and where particular facts belong, is Q10.
 
 ### 8.3 Nested encapsulation and scope
 
@@ -311,7 +318,13 @@ Three kinds of content therefore appear in exported code: authored content, gene
 - **Knowledge references are namespaced and version-lockable** (`kb::<scope>::<type>::<key>`, `lockedVersion`; JSON Rules §4).
 - **Plugins** add the cases of §5.1: realizing existing types, introducing new agnostic types, declaring language-specific constructs.
 
-Mapped to #221 §7's four kinds of contribution: catalog extras and nominated templates are new definitions or definition extensions; adapters are new representations; Knowledge entries and `newAgnostics` can carry new semantic knowledge. The documents do not describe how a contribution is governed into the shared catalog (Q5).
+Mapped to #221 §7's four kinds of contribution, the cited evidence shows some, not all:
+- **new representations:** adapters implementing existing constructs in another language;
+- **new definitions:** `newAgnostics` (e.g. a context manager), catalog extras, nominated templates;
+- **definition extensions:** catalog extras that add properties or options to existing definitions, in part;
+- **new semantic knowledge:** Knowledge entries can carry it; the plugin manifest does not show it.
+
+A fifth possibility, an extension to the organizational classifications themselves (a category the current concerns do not anticipate), is part of the owner's broader extensibility intent. None of the cited sources demonstrates it: `logic.context_manager` and `logic.async_function` are new definitions within the existing Logic concern. The four kinds above do not require the fifth. The documents do not describe how a contribution is governed into the shared catalog (Q5).
 
 ### 8.7 A whole project: the MVP Enneagram
 
@@ -330,13 +343,13 @@ What the example shows:
 ## 9. Modularity and independent repositories
 
 - **Repository scope declarations.** The Interface, Engine and Plugins documents each begin with "§1 Repo Scope Declaration". The Engine and Plugins copies say "Repository: Interface" (line 83 in both). DISC-01.
-- **§11 Foundational Consistency Clause** (Engine line 442): changes to the Universal Foundation §0 require alignment across repositories. The four current §0 texts are not aligned (DISC-02).
+- **§11 Foundational Consistency Clause** (Engine line 442): changes to the Universal Foundation §0 require alignment across repositories. The three living-document §0 preambles are not aligned with each other, and the repository's CCS differs from them as well (DISC-02).
 - **Plugins in separate repositories.** "Repo Guidance: separate repos for plugins; core vs. community; version locks" (Plugins line 496). Distribution through a registry with semver and deprecation (line 498).
 - **Database modularity.** Feature flags and optional modules; governance through panels; "Good faith is the first step" (Database lines 578–590).
 - **Validator extraction path.** "Suite-level concepts should remain separable... so the validator can later support additional slices, plugins, hosts, doc-engine checks, and headless-engine validation" (Validator LD lines 25, 534).
 - **Repository practice.** The Validator, MotionLab and React App are separate repositories today. O2 keeps the conceptual model here "initially", leaving room for extraction.
 
-Modularity is a shared foundation in intent. The documents agree that capabilities live in separate repositories with declared scope. That intent depends on the independence recorded in §7: a capability can be extracted only if it does not require the others. The documents do not say which repository owns cross-repository concepts; O1/O2 answers that for the conceptual model only.
+Modularity is a shared foundation in intent. The documents agree that capabilities live in separate repositories with declared scope. Independent ownership and extraction do not require a capability to be free of dependencies. They require controlled coupling: explicit, bounded, directionally appropriate dependencies on independently reusable capabilities, through contracts. A dependency on a reusable capability is different from a dependency on an entire product and its unrelated responsibilities. For example, a future headless engine could reuse a capability developed in the Validator through an explicit contract without depending on the Validator product (illustrative; no package architecture is proposed). CSCS's coupling and dependency-direction rules (`CSCS.md` core rules 2–4) express the same concern at the code level. The documents do not say which repository owns cross-repository concepts; O1/O2 answers that for the conceptual model only.
 
 ## 10. Development sequencing
 
@@ -408,12 +421,12 @@ Some differences carry more than one possible kind; each is recorded with every 
 | ID | Difference | Possible kinds | Sources | Effect on O2 |
 |---|---|---|---|---|
 | DISC-01 | Engine and Plugins documents both declare "Repository: Interface" in §1 and title §2 "General Concerns (Interface Repository)"; the preamble was copied | Contradiction | Engine line 83; Plugins line 83 | Repository scope of those documents cannot be taken from their own declarations |
-| DISC-02 | Universal Foundation §0 differs: Interface §0.3 gives a linear flow Build → BuildStyle → Logic → Knowledge → Results → ResultsStyle (line 43); Engine and Plugins give Build → (Style/Logic) → Results with "Knowledge informs all"; CCS has a different edge set; §0.1's canonical flow places Knowledge after Logic yet says it informs all; only Interface has §0.6 Spatial Synchronization (line 75). The §11 clause (Engine line 442) requires multi-repo alignment | Contradiction (against the §11 clause); possibly design evolution | Interface, Engine, Plugins §0; CCS | The concern flow the model inherits is not settled |
+| DISC-02 | The three living-document Universal Foundation §0 preambles differ from each other, and from the repository's CCS, which is compared with them but is not a §0 text: Interface §0.3 gives a linear flow Build → BuildStyle → Logic → Knowledge → Results → ResultsStyle (line 43); Engine and Plugins give Build → (Style/Logic) → Results with "Knowledge informs all"; CCS has a different edge set; §0.1's canonical flow places Knowledge after Logic yet says it informs all; only Interface has §0.6 Spatial Synchronization (line 75). The §11 clause (Engine line 442) requires multi-repo alignment | Among the three preambles: contradiction (against the §11 clause), possibly design evolution. Against CCS: intent versus convention, or scope difference | Interface, Engine, Plugins §0; CCS | The concern flow the model inherits is not settled |
 | DISC-03 | Runtime model: "a sandboxed JavaScript environment that runs the exported code" versus an engine that validates and interprets IR, with exports as pure functions of IR | Unresolved alternative (alternative or complementary execution paths); possibly design evolution | Interface line 582; Engine lines 503, 697; Plugins runtime adapters | Whether execution consumes IR, exports, or both is open |
 | DISC-04 | Document identifier: Doc Engine `docId`; the React App's documentation code uses `contentId` | Terminology difference, design evolution, or distinct identities | Doc Engine line 64; React App at `d955ca3` | Identifier vocabulary differs between design and implementation |
 | DISC-05 | Search: Database `text_for_search (fulltext column / vector)`; Doc Engine forbids embeddings and vector search | Scope difference (storage capability versus one consumer's retrieval constraint); possibly contradiction if determinism is ecosystem-wide | Database line 185; Doc Engine lines 5, 53 | Whether determinism is an ecosystem constraint or a per-capability one is open |
 | DISC-06 | Linguistic Foundation scope: living document describes reusable option spaces, profile-selected options and cautious agnostic coordination concepts (entity, action, containment, membership, hierarchy, composition, dependency, …); the repository contract is Stage 1 lexical identity | Intent versus implementation (intended future scope) | Validator LD §4.6 (4547–4760); LF contract §2 | The model must say whether the broader scope is a later stage or a separate capability |
-| DISC-07 | Atom / Atomic Component / Primitive (CCS uses Primitive); `atomic::` template IDs (JSON Rules) versus `template::` origin IDs and `atom::` instance IDs (Programming Primitives) | Terminology difference; design evolution | Interface 1034–1070, 2010–2050; CCS | The model needs one term per concept, or a recorded alias map |
+| DISC-07 | Atom / Atomic Component / Primitive (CCS uses Primitive); `atomic::` template IDs (JSON Rules) versus `template::` origin IDs and `atom::` instance IDs (Programming Primitives) | Terminology difference; design evolution | Interface 1034–1070, 2010–2050; CCS | The model must record which terms are scoped to which perspective or capability (`TerminologyScoping-Conventions-V1.md`). Different terms may be legitimate; universal one-term normalization or a new alias mechanism is not presumed |
 | DISC-08 | "Engine = IR validator" and the Validator are both described as validating | Scope difference (distinct validation responsibilities, §6) | Engine line 503; Validator LD 4007; Vision §10 | The model must keep IR validation and codebase validation distinct |
 | DISC-09 | Database relationships carry numeric `confidence (0–1)`; the repository's evidence model carries attributed evidence and resolution status | Scope difference (possibly discovery ranking versus validation evidence) | Database line 167; #209 | Whether and how the two relate is open (Q6) |
 | DISC-10 | Configuration as a Container: "a Configuration is itself a top-level Container" (JSON Rules §3, line 2068; Enneagram configurations have `"type": "Container"`); versus `Configuration.sequence → Containers only` and "Containers cannot be nested in other Containers" (Plugins; Programming Primitives §1); versus a "Form Root Container" with Configurations as children (Linking §3 diagram) | Unresolved alternative; possibly perspectives, as the Interface's clarification suggests for "module", "component-like unit" and "top-level Container" (≈ line 410) | Interface 410, 979, 2068, 2370–2385, 5125–5135; Plugins ≈536 | The model must state the Configuration–Container relation or record it as open |
@@ -434,7 +447,7 @@ Some differences carry more than one possible kind; each is recorded with every 
 | Q7 | Organizing structure for configurations without Build, for projects and for documents (§8.4, §8.7) | Stays with #220 §6 Q7 |
 | Q8 | Are Vision §3's staged addressing depths part of the Structural Addressing contract's roadmap? | Structural Addressing owner; D1–D6 stay open |
 | Q9 | Stored or derived per-concern sequences | Stays Deferred (Interface §3); #221 routing |
-| Q10 | Where are option-level meanings recorded: in the catalog definition, the Linguistic Foundation's option spaces, Knowledge, or elsewhere (§8.2)? | O2 model proposal; LF owner |
+| Q10 | How do reusable definition properties and constraints, upstream language or API semantics, linguistic expression, domain-specific Knowledge and configured values cooperate for a configurable option, and where does each particular fact belong (§8.2)? No single owner is presumed | O2 model proposal; catalog, LF and Builder owners for their own parts |
 | Q11 | What is the Configuration–Container relation (DISC-10)? | Builder owner; O2 model records the answer or the open state |
 
 ## 15. What the O2 conceptual model must cover
@@ -445,15 +458,16 @@ These are coverage requirements drawn from the findings, not content for the mod
 2. **Concerns as perspectives** on any system, with the independent axes: concern, hierarchical level, representation, and language or medium (§4.2, §5.5).
 3. **The encapsulation hierarchy** in both its platform and codebase forms (§7, §8.3), without choosing identifier formats (Deferred) or settling DISC-10.
 4. **Shared principles, separately owned mechanisms** (§5.1). State the principles the capabilities share; keep each mechanism with its owner and contract; distinguish selecting or realizing existing knowledge from contributing new knowledge; keep Q1 open.
-5. **The other recurring principles** (§5.2–§5.5): identity separate from position, projections not authorities, three distinct relationships, independent axes.
-6. **Cooperation without universal dependency** (§7). Describe how capabilities cooperate, naming the relation kind; record only the required dependencies a source establishes; preserve each capability's independent usefulness and extraction path. This is a defining property of the model.
+5. **The other recurring principles** (§5.2–§5.5): identity separate from position; projections without authority over their source facts, while owning representation-specific information; three distinct relationships; independent axes.
+6. **Cooperation without universal dependency, and controlled coupling** (§7, §9). Describe how capabilities cooperate, naming the relation kind; record only the required dependencies a source establishes; preserve each capability's independent usefulness and extraction path. Allow explicit, bounded, directionally appropriate dependencies on reusable capabilities, and distinguish them from dependency on a whole product. This is a defining property of the model.
 7. **Activities and responsibilities** (§6). Show each shared activity with the distinct, bounded responsibilities within it, using the O3 dimensions, including the separate validation responsibilities (DISC-08) and the four uses of knowledge.
 8. **Concrete examples** (§8). Connect the high-level statements to the Builder's definitions and instances, option sets, nesting, cross-concern links, authored versus generated content, extension, and a whole project.
 9. **Both directions** between authored organization and recovered organization (§10, #221 §4.2).
 10. **Sequencing and transfer, conditional throughout** (§10): the codebase-first rationale as a hypothesis; compatible evidence contracts as a promising boundary; reuse of other foundations left to actual consumers and verified requirements; the evidence discipline; the guardrail; the dogfooding loop.
-11. **Extensibility axes** (§11) and where each is implemented, proposed or only envisioned.
-12. **Relationships between conventions and capabilities** (#220 §3.5, adopted under O3), without taking over capability contracts.
-13. **Differences and open questions** carried forward by reference (§13, §14), with their kinds, not resolved inside the model.
+11. **Extensibility axes** (§11) and where each is implemented, proposed or only envisioned, distinguishing new representations, new definitions, definition extensions, new semantic knowledge and extensions to organizational classifications, and which of these current evidence demonstrates (§8.6).
+12. **Cooperating knowledge for configurable options** (§8.2, Q10), without presuming one owner.
+13. **Relationships between conventions and capabilities** (#220 §3.5, adopted under O3), without taking over capability contracts.
+14. **Differences and open questions** carried forward by reference (§13, §14), with their kinds, not resolved inside the model. Terminology is recorded with its scope; legitimate differences in perspective are kept.
 
 ## 16. Non-goals
 
@@ -477,3 +491,10 @@ This audit does not:
   - New §8 records direct examination of the Interface's Programming Primitives, MVP Atomic Catalog, JSON Rules, Linking and MVP Enneagram sections.
   - §2.2 records the added coverage and removes the earlier prediction about unexamined sections.
   - §14 adds Q10 and Q11; §15 carries the distinctions into the coverage requirements.
+- **Revision 3.** Responds to the independent review of `c22da9d`:
+  - §9 and the summary: independent ownership and extraction allow explicit, bounded, directionally appropriate dependencies; dependency on a reusable capability is distinguished from dependency on a whole product.
+  - §7, §8.6 and §11: `newAgnostics` examples are new definitions within the existing Logic concern; five kinds of extension are distinguished, and the evidence is attributed only to the kinds it shows.
+  - §8.2 and Q10: the kinds of knowledge in a configured option are distinguished, the Linguistic Foundation's option spaces are recorded as a parallel and not an owner, and Q10 asks how they cooperate.
+  - §5.3: projections do not acquire authority over source facts but may own representation-specific information.
+  - DISC-02 separates the three living-document §0 preambles from CCS; DISC-07 keeps terminology scoping instead of presuming normalization.
+  - §15 carries these qualifications.
