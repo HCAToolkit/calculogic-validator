@@ -201,22 +201,24 @@ It does not establish:
 - content ownership;
 - the artifact's semantic responsibility.
 
-Further values, such as `vendored` or `external`, are added only by amendment, when a consumer needs one and a slice's policy has to distinguish it. Fields recording producer or upstream source are deferred (§10). Adding them later refines a declaration without changing what `generated` means.
+`generated` is the only value this slice proposes. Other classification needs may arise later; "vendored" and "external" are illustrations of such needs, not presumed values of `origin`. They may not belong to the same dimension: an artifact can be materialized locally by tooling and also have an external upstream source, as `public/mediapipe-wasm` does. A later amendment would first investigate what each need means, then add it to `origin` only if it describes materialization, and otherwise as its own field. It would not create mutually exclusive categories that mix independent dimensions.
+
+Fields recording producer or upstream source are deferred (§10). Adding them later refines a declaration without changing what `generated` means.
 
 ### 7.3 Coverage and its application to slice populations
 
 - **Validated once.** Declarations are validated with the rest of the config, before any traversal.
 - **One coverage rule.** Suite core owns one deterministic rule: a population path is covered by a declaration when it equals the declared path or lies under it by whole segments (§7.1). No path is covered by two declarations, because overlaps are rejected.
-- **Applied to each slice's own population.** The rule is applied where each slice's existing collection already runs, after that collection's current steps:
+- **Applied to each slice's own population.** The rule is applied where each slice's existing collection already runs, to the population that collection already produces:
   - scope;
   - nested-entry membership;
   - the slice's walk exclusions;
-  - Naming's candidate policy.
+  - Naming's candidate policy;
+  - target selection.
 
   The populations are not unified, and existing collection behavior is unchanged. A declaration covering a walk-excluded folder covers nothing in that slice's population, which is the correct reading: that slice never collected it.
 - **Nothing is pruned.** Collection traverses exactly as today. Declared paths are identified after collection, which keeps every match inspectable and the existing collection untouched. Pruning traversal is not part of this slice.
 - **Applicability follows coverage.** After coverage, the slice's applicability policy (§7.4) decides which covered paths stay in the population it evaluates. Covered paths remain identifiable as declared, so a slice that evaluates `generated` keeps them with their declaration.
-- **Target selection comes last.** It works exactly as today on the resulting population (§7.7).
 - **Deterministic.** Normalized declarations are sorted by path (§7.6). Coverage does not depend on filesystem or declaration order.
 
 The stages stay distinct, and each answers its own question:
@@ -227,11 +229,15 @@ The stages stay distinct, and each answers its own question:
 | Nested-entry membership | Which entries can be safely read | Suite core |
 | Walk exclusions | Which folder names the slice skips | The slice (values) |
 | Candidate policy | Which files the slice is about (Naming) | Naming (values), suite core (mechanics) |
-| Declaration coverage | Which collected paths are declared, and as what | Suite core |
-| Origin applicability | Which declared origins the slice evaluates | The slice |
 | Target selection | Which paths this run selects | Suite core |
+| Declaration coverage | Which selected paths are declared, and as what | Suite core |
+| Origin applicability | Which declared origins the slice evaluates | The slice |
 
-The table gives the order of meaning, not of code. Every stage after collection is a filter on paths, so the order they run in does not change the result. Today, for example, target filtering runs before Naming's candidate filtering inside the shared helper.
+**Two logical populations.** The stages define two populations per slice and run:
+- **The selected population:** what the slice's existing collection and target selection produce today, before any declaration is considered. Declaration coverage is computed on this population, and `matchedPaths` counts covered paths in it (§7.5).
+- **The evaluated population:** the selected population minus covered paths whose origin the slice does not evaluate. This is what the slice's checks receive.
+
+These are logical definitions, not an execution order, a storage requirement or a shared inventory. For the evaluated population alone, the filters commute: in the shared helper today, for example, target filtering runs before Naming's candidate filtering. Provenance, however, is defined on the selected population, so the implementation must count covered paths before origin applicability removes them. That count is taken as paths are removed; it does not require reconstructing them later.
 
 ### 7.4 Slice applicability
 
@@ -242,7 +248,7 @@ Each slice states, in its own contract and as slice-owned knowledge in code, whi
 | Naming | Yes | No | Its candidate population |
 | Tree | Yes | No | Its selected paths, hence its addressed snapshot and evidence; and its top-level folder scan (below) |
 
-The table records what Naming and Tree do now. A slice that later evaluates generated artifacts declares so in its own contract. The applicability policy is not a registry and not consumer-configurable: what a slice's checks mean is the slice's decision (SD5).
+The table is proposed behavior under the new declaration mechanism, not current behavior: no declaration mechanism exists yet, so today Naming and Tree evaluate every collected path. A slice that later evaluates generated artifacts declares so in its own contract. The applicability policy is not a registry and not consumer-configurable: what a slice's checks mean is the slice's decision (SD5).
 
 **Ancestors are never classified.** A declaration covers its path and descendants only. Declaring `public/mediapipe-wasm` does not make `public/` generated.
 - **When an ancestor still appears.** If `public/` holds any applicable file, for example an authored `public/index.html`, that file stays in the population, so `public` keeps its occurrence and authored children keep theirs.
@@ -269,7 +275,7 @@ The table records what Naming and Tree do now. A slice that later evaluates gene
   |---|---|
   | `path`, `origin` | The normalized declaration |
   | `evaluated` | The slice's applicability for this origin. It states the slice's policy. It does not state that any path was encountered, evaluated or left out |
-  | `matchedPaths` | The number of paths in the slice's population for this run that the declaration covers. The population is taken after scope, nested-entry membership, the slice's walk exclusions, its candidate policy (Naming) and target selection, and before origin applicability. When `evaluated` is `false`, these are the paths this run left out because of the declaration |
+  | `matchedPaths` | The number of paths in the slice's selected population for this run (§7.3) that the declaration covers: after scope, nested-entry membership, the slice's walk exclusions, its candidate policy (Naming) and target selection, and before origin applicability. When `evaluated` is `false`, these are the paths this run left out of the evaluated population because of the declaration |
   | `topLevelFolder` (Tree only, emitted only when `true`) | The top-level scan found this declared directory and omitted it |
 
 - **What a zero means.** `matchedPaths: 0` states only that no path in that population was covered. It does not establish that the declared path is absent. It may also mean that:
@@ -296,6 +302,7 @@ Here `dist` has 0 because Naming's walk already skips it, not because it is abse
 
 - **Validation failures.** Invalid declarations fail like any other invalid config (config spec §8): stderr diagnostic, exit code 1, no report.
 - **Normalization.** `artifacts` is retained when provided, with its declarations sorted by `path`. Each declaration keeps exactly `path` and `origin`.
+- **Sort order.** Paths are compared as strings of UTF-16 code units, the ordering of JavaScript's `<` operator and of `Array.prototype.sort` without a comparator. It is locale-independent and case-sensitive, matching the case-sensitive path semantics (§7.1). This rule applies to artifact declarations only; the Validator's existing `localeCompare`-based orderings elsewhere are unchanged.
 - **Digest.** `configDigest` keeps its existing contract: a digest of the normalized config. Because normalization sorts declarations, two configs that differ only in declaration order normalize identically, so their digests and reports are identical. This is a normalization rule of the new key, stated in the config spec. The digest computation, and its array-order behavior for any other key, are unchanged (SD8).
 - **Two different guarantees.**
   - **Semantic determinism:** the same set of declarations gives the same findings, counts, addresses, evidence and `artifactDeclarations`. That holds regardless of how sorting is decided.
@@ -314,8 +321,8 @@ Declarations are written once, relative to the repository root. They are never r
 |---|---|
 | Target outside every declared path | Unchanged; each record reports the covered paths the target selects, usually 0 |
 | Target containing a declared path (`--target=public`) | Covered paths under the target are left out; authored paths under it are validated |
-| Target inside a declared, non-evaluated path (`--target=public/mediapipe-wasm`) | The slice selects no paths, as a target with no candidates does today: a report with 0 files scanned and no findings, exit 0 under the existing exit policy. The record reports the covered paths that target would have selected |
-| Several or overlapping targets | Target selection is unchanged and applies to the population after origin applicability |
+| Target inside a declared, non-evaluated path (`--target=public/mediapipe-wasm`) | The slice's evaluated population is empty, as for a target with no candidates today. The record reports the covered paths in the selected population. Zero evaluated files does not mean an empty findings list: **Naming** gives 0 files scanned and no file findings, while **Tree** still runs its target-independent top-level scan at scope `repo` and may report repository-level findings (§1 probe: `--target=assets` with 0 selected candidates still reported `TREE_UNEXPECTED_TOP_LEVEL_FOLDER` for `assets`). Exit codes follow the existing exit policy applied to the complete report |
+| Several or overlapping targets | Target selection is unchanged; coverage and applicability apply to the population it selects |
 | Tree's top-level scan with a target | Unchanged: the scan ignores targets, so a declared top-level directory is omitted whatever the target |
 
 ## 8. Downstream effects to verify (MotionLab)
@@ -355,6 +362,7 @@ The expected script address equals #221's tracked-only measurement in this case 
    - every rejected path form in §7.1, including Windows forms, patterns and overlaps;
    - case mismatch;
    - nested, overlapping and fully declared targets;
+   - a target wholly inside a declared, non-evaluated directory at scope `repo`, with an undeclared, unexpected top-level folder elsewhere. Naming reports 0 files and no findings. Tree reports 0 selected paths but still reports the top-level finding. Exit codes follow the existing policy for each complete report;
    - mixed authored and generated children under one folder;
    - a declaration covering an already walk-excluded folder;
    - a declared symlink;
@@ -379,13 +387,13 @@ The recommendations below incorporate the independent review of `7bb91b8`. They 
 | Id | Decision | Recommendation | Alternatives |
 |---|---|---|---|
 | SD1 | Where declarations live | Validator config (§6, A) | Registry, scope profile, discovered file |
-| SD2 | Initial origin vocabulary | `generated` only, meaning local materialization (§7.2) | Add `vendored` or `external` now, without a consumer |
+| SD2 | Initial origin vocabulary | `generated` only, meaning local materialization (§7.2). Later classification needs are investigated first and kept as independent dimensions where they are | Add further values now, without a consumer or an investigated meaning |
 | SD3 | Path matching | Exact, case-sensitive, repository-relative paths with whole-segment coverage and the §7.1 rejections | Glob patterns; case-insensitive matching |
 | SD4 | Overlapping declarations | Rejected | Allowed, with the longest path winning |
 | SD5 | Where applicability is recorded | Slice-owned knowledge in code, stated in each slice's contract; not consumer-configurable | A slice registry, editable in a Custom set |
 | SD6 | Report shape | `artifactDeclarations`, one record per declaration per slice, with the §7.5 field semantics | A suite-level record only; per-file records |
 | SD7 | Tree's top-level scan | Omits a top-level directory only when its own path is declared with an origin Tree does not evaluate; ancestors and targets as in §7.4 and §7.7 | Leave the scan unchanged |
-| SD8 | Declaration order and `configDigest` | Normalization sorts declarations by path, so order affects neither results nor digest | Keep declaration order in the normalized config: results stay identical, but the digest varies with order |
+| SD8 | Declaration order and `configDigest` | Normalization sorts declarations by path, comparing UTF-16 code units (locale-independent, case-sensitive), so order affects neither results nor digest | Keep declaration order in the normalized config: results stay identical, but the digest varies with order |
 
 Deferred, not decided here: optional fields recording an artifact's producer or upstream source (for example `scripts/sync-mediapipe-wasm.mjs` as producer and `@mediapipe/tasks-vision` as source of `public/mediapipe-wasm`). They would make the producer-to-output relationship explicit for later relationship validation. Adding them is additive under §7.1's closed object and does not change what `generated` means.
 
@@ -422,3 +430,9 @@ The measurements in §3 used the suite's own entry points (`prepareNamingValidat
   - §7.4 separates declared directories from ancestors that disappear from a derived snapshot, restricts the top-level scan's omission to declared directories, and lists affected and unaffected entry points.
   - §2 adds get-tree's walk list and the derived-folder and digest observations; §1 adds the behavior probes and measurement limitations; §8 separates measured from expected and drops the tracked-only address as an invariant.
   - §9 expands the tests.
+- **Revision 3.** Responds to the independent review of `ce66c12`:
+  - §7.3 and §7.5 define the selected population (existing collection and target selection; where coverage and `matchedPaths` are computed) and the evaluated population (after origin applicability), as logical populations, not an execution order or inventory.
+  - §7.7 and §9 distinguish zero evaluated files from an empty findings list: Tree's target-independent top-level scan can still report at scope `repo`, and exit codes follow the existing policy for the complete report. A fixture is added.
+  - §7.2 and SD2 keep `generated` as the only proposed value and treat other classification needs as illustrations, possibly of independent dimensions.
+  - §7.6 and SD8 name the sort comparison: UTF-16 code units, locale-independent and case-sensitive, for artifact declarations only.
+  - §7.4 marks its applicability table as proposed behavior.
