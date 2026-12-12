@@ -67,6 +67,16 @@ Current naming CLI output includes:
 - `validatorVersion` (string; currently emitted alongside `toolVersion`)
 - `configDigest` (string; emitted when config is supplied)
 - `scopeExclusions` (array; emitted only when at least one nested entry was excluded by suite-owned nested-entry membership, #56): `[{ path, reason }]`, sorted like selected paths, at most one record per path. `path` is the entry's repo-relative lexical path; `reason` is `escaping-symlink`, `unresolvable-symlink`, `directory-symlink` or `non-regular-entry`. It never carries a symlink destination, a resolved or absolute path, or file content, and it does not affect findings, counts or exit policy. Contract: `ValidatorSuite-Contracts-And-Modes.md` §6.6
+- `artifactDeclarations` (array; calculogic-validator#225; emitted only when the run's config holds at least one artifact declaration, validator config spec §11): one record per declaration, sorted by `path` in UTF-16 code-unit order, whatever the declaration covers. Contract: `ValidatorSuite-Contracts-And-Modes.md` §6.6.1.
+
+  | Field | Meaning |
+  |---|---|
+  | `path`, `origin` | The normalized declaration |
+  | `evaluated` (boolean) | The slice's applicability policy for this origin. It states the policy; it does not state that any path was encountered, evaluated or left out |
+  | `matchedPaths` (number) | The number of paths in the slice's selected population for this run that the declaration covers: after scope, nested-entry membership, the slice's walk exclusions, its candidate policy (Naming) and target selection, and before origin applicability. When `evaluated` is `false`, these are the paths the run left out of the evaluated population because of the declaration |
+  | `topLevelFolder` (Tree only; emitted only as `true`) | Tree's top-level folder scan, which runs at scope `repo`, found this declared directory and omitted it |
+
+  `matchedPaths: 0` states only that no path in that population was covered. It does not establish that the declared path is absent: the path may lie outside the scope or target, be skipped by a walk exclusion or the candidate policy, or be a symlink the walk does not follow. There are no per-file records. The field is kept apart from `scopeExclusions`, which it never changes, and it creates no finding. A config with `"artifacts": []` emits no field.
 - `registrySet` (object; set-level registry lifecycle facts for the run: `activeSet`, `customExists`, `customDiffers`, optional `basedOn` and `builtinDriftSinceBaseline`, `orphanRegistries`, `customIssues`, `resolvedSetDigest`, `bridgeCompatibility`). `bridgeCompatibility` is the cross-slice compatibility of the run's resolved set (`set`, and per declared bridge `state` `compatible`, `gaps` or `unavailable`). `compatible` means the resolved registries agree on the bridge's vocabulary, not that any occurrence was interpreted; `unavailable` (including a side whose slice's validation was skipped, `not-validated`) is never compatibility.
 - `registryProvenance` (object; `{ [registryId]: { source, digest } }` for every Naming registry)
 - `registryState` (`"builtin" | "custom"`; derived, deprecated: equals `registrySet.activeSet`)
@@ -131,6 +141,7 @@ Entry-level optional fields:
 - `meta` (object)
   - `meta.filters` (object; present when target filtering is active)
   - `meta.scopeExclusions` (array; present only when the slice's collection excluded at least one nested entry: the same records as the slice envelope's `scopeExclusions`, §4, for that slice's own collection and candidate policy)
+  - `meta.artifactDeclarations` (array; present only when the run's config holds at least one artifact declaration: the same records as the slice envelope's `artifactDeclarations`, §4, computed on that slice's own selected population and applicability policy; Tree's records may carry `topLevelFolder`; calculogic-validator#225)
   - `meta.registry` (object; present when slice exposes registry metadata)
   - `meta.registryProvenance` (object; the slice's own registries, `{ [registryId]: { source, digest } }`; Naming from #41 slice 2, Tree from #41 slice 3)
   - `meta.semanticHomeReasoning` (object; Tree only, present when Tree prepared Semantic Home reasoning: `{ status, reason?, conformance, conformanceBinding?, registry?, governedCodes }`, Tree spec S2.12 B6; calculogic-validator#102)

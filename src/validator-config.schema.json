@@ -33,6 +33,32 @@
           "minLength": 1
         }
       }
+    },
+    "artifacts": {
+      "description": "Artifact declarations (validator config spec §11): repository facts about locally materialized artifacts. Paths are exact, case-sensitive and repository-relative; duplicates and overlapping declarations are rejected at load.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "origin"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "^\\s|\\s$|\\\\|^/|^[A-Za-z]:|[*?\\[\\]{}]|/$|(^|/)\\.{1,2}(/|$)|//"
+            }
+          },
+          "origin": {
+            "enum": [
+              "generated"
+            ]
+          }
+        }
+      }
     }
   }
 }

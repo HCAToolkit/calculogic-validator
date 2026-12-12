@@ -9,7 +9,12 @@ const runNamingValidatorHook = (repositoryRoot, options = {}) => {
   const scope = options.scope;
   const targets = options.targets;
   const registryResolution = options.registryResolution;
-  const namingResult = runNamingValidator(repositoryRoot, { scope, targets, registryResolution });
+  const namingResult = runNamingValidator(repositoryRoot, {
+    scope,
+    targets,
+    registryResolution,
+    artifactDeclarations: options.artifactDeclarations,
+  });
   const summary = namingResult.summary;
   const meta = {};
 
@@ -22,6 +27,11 @@ const runNamingValidatorHook = (repositoryRoot, options = {}) => {
 
   if (namingResult.scopeExclusions?.length > 0) {
     meta.scopeExclusions = namingResult.scopeExclusions;
+  }
+
+  // Artifact declaration provenance (#225, report schema §6); kept apart from `scopeExclusions`.
+  if (namingResult.artifactDeclarations?.length > 0) {
+    meta.artifactDeclarations = namingResult.artifactDeclarations;
   }
 
   if (namingResult.registry) {
@@ -56,6 +66,7 @@ const runTreeStructureAdvisorHook = (repositoryRoot, options = {}) => {
     roleCategoryVocabulary: options.roleCategoryVocabulary,
     registryResolution: options.registryResolution,
     registryRoots: options.registryResolution?.registryRoots,
+    artifactDeclarations: options.artifactDeclarations,
   });
   const summary = summarizeTreeStructureAdvisorFindings(treeStructureAdvisorResult.findings);
   const meta = {};
@@ -69,6 +80,11 @@ const runTreeStructureAdvisorHook = (repositoryRoot, options = {}) => {
 
   if (treeStructureAdvisorResult.scopeExclusions?.length > 0) {
     meta.scopeExclusions = treeStructureAdvisorResult.scopeExclusions;
+  }
+
+  // Artifact declaration provenance (#225, report schema §6); kept apart from `scopeExclusions`.
+  if (treeStructureAdvisorResult.artifactDeclarations?.length > 0) {
+    meta.artifactDeclarations = treeStructureAdvisorResult.artifactDeclarations;
   }
 
   // Tree's own registries, from the run's one lifecycle resolution (lifecycle spec §11.2).

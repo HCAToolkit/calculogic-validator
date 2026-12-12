@@ -8,6 +8,7 @@ export const buildNamingValidatorReport = ({
   scope,
   filters,
   scopeExclusions,
+  artifactDeclarations,
   registry,
   registrySet,
   registryProvenance,
@@ -46,6 +47,8 @@ export const buildNamingValidatorReport = ({
     totalFilesScanned,
     filters,
     ...(scopeExclusions?.length > 0 ? { scopeExclusions } : {}),
+    // Report schema §6 (#225): present only when the config holds at least one declaration.
+    ...(artifactDeclarations?.length > 0 ? { artifactDeclarations } : {}),
     scopeSummary: {
       scope,
       reportableFilesInScope: totalFilesScanned,
