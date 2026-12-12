@@ -54,6 +54,9 @@ export const runValidatorRunner = (repositoryRoot, options = {}) => {
   // staging unchanged and reported as provenance; never read for lexical content here.
   const linguisticFoundation = options.linguisticFoundation ?? null;
   const linguisticProfile = toLinguisticProfileProvenance(linguisticFoundation);
+  // The run's normalized artifact declarations (validator config spec §11), passed to every slice, which
+  // applies its own applicability policy (#225).
+  const artifactDeclarations = options.config?.artifacts;
 
   const shouldRunTreeStructureAdvisor = validatorsToRun.some(
     (registryEntry) => registryEntry.id === 'tree-structure-advisor',
@@ -67,7 +70,7 @@ export const runValidatorRunner = (repositoryRoot, options = {}) => {
   // Naming-owned staging inputs for Tree (Tree slice spec S1.1); transported unchanged, never read here.
   let stagedNamingTreeInputs = undefined;
   if (shouldRunTreeStructureAdvisor && namingRegistryEntry) {
-    stagedNamingResult = namingRegistryEntry.run(repositoryRoot, { scope, targets, registryResolution });
+    stagedNamingResult = namingRegistryEntry.run(repositoryRoot, { scope, targets, registryResolution, artifactDeclarations });
     stagedNamingTreeInputs = prepareNamingTreeStagingInputs(stagedNamingResult, { registryResolution, linguisticFoundation });
   }
 
@@ -80,6 +83,7 @@ export const runValidatorRunner = (repositoryRoot, options = {}) => {
       scope,
       targets,
       registryResolution,
+      artifactDeclarations,
       ...(registryEntry.id === 'tree-structure-advisor' && stagedNamingTreeInputs ? stagedNamingTreeInputs : {}),
     });
     return toValidatorReportEntry(registryEntry, result);

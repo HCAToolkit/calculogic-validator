@@ -71,8 +71,11 @@ const resolveOccurrenceClassifier = (replacementRuntime) =>
     ? replacementRuntime
     : { classifyOccurrenceRecords: neutralClassifyOccurrenceRecords };
 
+// The top-level folder scan judges the repository root only at scope `repo`, whatever the targets.
+export const isTreeTopLevelScanActive = (scope) => (scope ?? 'repo') === 'repo';
+
 const collectTopLevelUnexpectedFolderFindings = (preparedInputs) => {
-  if ((preparedInputs.scope ?? 'repo') !== 'repo') {
+  if (!isTreeTopLevelScanActive(preparedInputs.scope)) {
     return [];
   }
 
@@ -343,6 +346,8 @@ export const runTreeStructureAdvisor = (preparedInputs = {}) => {
     totalFilesScanned: selectedPathsForReasoning.length,
     scope: prepared.scope ?? 'repo',
     ...(prepared.scopeExclusions?.length > 0 ? { scopeExclusions: prepared.scopeExclusions } : {}),
+    // Artifact declaration provenance (#225, report schema §6), present only with declarations.
+    ...(prepared.artifactDeclarations?.length > 0 ? { artifactDeclarations: prepared.artifactDeclarations } : {}),
     filters: {
       isFiltered: prepared.targets.length > 0,
       ...(prepared.targets.length > 0

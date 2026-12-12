@@ -2717,6 +2717,24 @@ Runtime collection should consume the suite-core shared scoped snapshot/input he
 
 Runtime collection must ignore missing declared root files, normalize collected root-file paths the same way as walked paths, then merge + deduplicate before target filtering.
 
+### Artifact declarations (Status: Current runtime behavior, calculogic-validator#225)
+
+Config reference: [`validator-config.spec.md`](./validator-config.spec.md) §11. Suite boundary: [`ValidatorSuite-Contracts-And-Modes.md`](../ConventionRoutines/ValidatorSuite-Contracts-And-Modes.md) §6.6.1.
+
+Tree's applicability policy, slice-owned knowledge in `tree/src/tree-artifact-applicability.knowledge.mjs`:
+
+| Origin | Evaluated by Tree | Applies to |
+|---|---|---|
+| Undeclared paths | Yes | Tree's selected paths and its top-level folder scan |
+| `generated` | No | Tree's selected paths, hence its addressed snapshot and every evidence record built from it; and its top-level folder scan |
+
+- Tree's checks judge the authored structure. Coverage is computed on Tree's selected paths, after scope, nested-entry membership, Tree's walk exclusions and target selection. Covered paths left out of the evaluated population are absent from the addressed snapshot, from file reasoning and from Stage 1–3 evidence. Addresses therefore change when a declaration removes an occurrence, because Structural Addressing addresses the occurrences Tree supplies; its producer, profiles and grammar are unchanged.
+- **Ancestors are never classified.** A folder that merely contains declared paths keeps its occurrence while any evaluated path lies under it, and disappears only when every path under it is left out, because folders are derived from selected files.
+- **Top-level folder scan.** The scan omits a top-level directory only when that directory's own path is declared with an origin Tree does not evaluate; that directory is then never reported as `TREE_UNEXPECTED_TOP_LEVEL_FOLDER`, and at scope `repo` its declaration record carries `topLevelFolder: true`. A top-level directory that merely contains declared paths is still scanned and judged by the repo-shape policy. The scan otherwise behaves as before: it runs only at scope `repo`, ignores targets, and reads the repository root with its own exclusions.
+- A target wholly inside a declared path gives 0 selected paths; the top-level scan may still report repository-level findings.
+- The report carries one `artifactDeclarations` record per declaration in the runner entry's `meta` (`ValidatorReportSchema-V0_1.md` §6). `scopeExclusions` is unchanged.
+- A change to this policy is a change to this contract; it is not consumer-configurable.
+
 ---
 
 ## Analysis Heuristics (Deterministic, Status: Future advisory direction)

@@ -29,6 +29,8 @@ import { interpretNamingFolderLabel } from './rules/naming-rule-interpret-folder
 import { prepareNamingSemanticEvidenceBridge } from './naming-semantic-evidence-bridge.logic.mjs';
 import { normalizePath } from '../../src/core/scoped-target-paths.logic.mjs';
 import { collectValidatorCandidatePaths } from '../../src/core/validator-candidate-collection.logic.mjs';
+import { applyArtifactDeclarations } from '../../src/core/artifact-declarations.logic.mjs';
+import { NAMING_EVALUATED_ARTIFACT_ORIGINS } from './naming-artifact-applicability.knowledge.mjs';
 import { createValidatorCandidatePolicyFromValues } from '../../src/core/validator-candidate-policy.logic.mjs';
 import { DEFAULT_VALIDATOR_SCOPE } from '../../src/core/validator-scopes.logic.mjs';
 import {
@@ -106,9 +108,10 @@ const collectNamingCandidatePaths = (repositoryRoot, {
     }),
   });
 
+// `artifactDeclarations` are the run's normalized config declarations (validator config spec §11).
 export const prepareNamingValidatorInputs = (
   repositoryRoot,
-  { scope, targets, packageRoot, registryResolution } = {},
+  { scope, targets, packageRoot, registryResolution, artifactDeclarations } = {},
 ) => {
   const runtimeInputs = prepareNamingRuntimeInputs({
     registryResolution: registryResolution ?? resolveActiveRegistrySet({ targetRoot: repositoryRoot }),
@@ -123,12 +126,18 @@ export const prepareNamingValidatorInputs = (
     packageRoot,
     registryRoots: runtimeInputs.registryRoots,
   });
+  // Declaration coverage on Naming's selected candidates, then Naming's applicability (suite §6.6.1).
+  const declarationCoverage = applyArtifactDeclarations(candidatePaths.selectedPaths, {
+    declarations: artifactDeclarations,
+    evaluatedOrigins: NAMING_EVALUATED_ARTIFACT_ORIGINS,
+  });
 
   return {
     ...runtimeInputs,
     scope: candidatePaths.scope,
-    selectedPaths: candidatePaths.selectedPaths,
+    selectedPaths: declarationCoverage.evaluatedPaths,
     scopeExclusions: candidatePaths.scopeExclusions,
+    artifactDeclarations: declarationCoverage.artifactDeclarations,
     targets: candidatePaths.targets,
   };
 };
@@ -188,13 +197,14 @@ export const prepareNamingTreeStagingInputs = (namingRunOutput = {}, { registryR
 
 export const runNamingValidator = (
   repositoryRoot,
-  { scope, targets, packageRoot, addressedOccurrenceNamespace, registryResolution } = {},
+  { scope, targets, packageRoot, addressedOccurrenceNamespace, registryResolution, artifactDeclarations } = {},
 ) => {
   const preparedInputs = prepareNamingValidatorInputs(repositoryRoot, {
     scope,
     targets,
     packageRoot,
     registryResolution,
+    artifactDeclarations,
   });
 
   const result = runNamingValidatorRuntime(preparedInputs);

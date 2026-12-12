@@ -197,7 +197,7 @@ Config reference: [`validator-config.spec.md`](../ValidatorSpecs/validator-confi
 
 Current naming behavior remains report-first in implementation. Passing `--config=<path>` does **not** enable fix execution or broader enforcement modes, but config may enable strict-exit semantics via `strictExit`.
 
-Config carries no registry records (#41 slice 2). Its only effects on Naming are strict exit semantics (`strictExit`) and report metadata (`configDigest`). The retired `naming.reportableExtensions.add`, `naming.roles.add` and `naming.caseRules` surfaces, and the `overlay-capabilities.registry.json` registry that bounded them, are gone; a config that still contains `naming` is rejected.
+Config carries no registry records (#41 slice 2). Its effects on Naming are strict exit semantics (`strictExit`), report metadata (`configDigest`) and artifact declarations (`artifacts`, below). The retired `naming.reportableExtensions.add`, `naming.roles.add` and `naming.caseRules` surfaces, and the `overlay-capabilities.registry.json` registry that bounded them, are gone; a config that still contains `naming` is rejected.
 
 Naming registry inputs come from the run's resolved registry set (`doc/ValidatorSpecs/suite-owned/registry-lifecycle-builtin-custom.spec.md`): one Naming registry root, Builtin or the consumer's complete Custom set, chosen once per run by the suite registry lifecycle. Naming reads every registry from that root:
 
@@ -209,6 +209,23 @@ Naming registry inputs come from the run's resolved registry set (`doc/Validator
 The resolved Naming root is the active set's: the package Builtin root, or `.calculogic/registries/custom/naming/` once a valid Custom set is activated with `registry:use custom` (#41 slice 3).
 
 Config does not change detection mode/scope semantics and does not introduce enforcement/fix execution. Current exit policy remains policy-driven as documented in this spec.
+
+### Artifact declarations (calculogic-validator#225)
+
+Config reference: [`validator-config.spec.md`](../ValidatorSpecs/validator-config.spec.md) §11. Suite boundary: [`ValidatorSuite-Contracts-And-Modes.md`](./ValidatorSuite-Contracts-And-Modes.md) §6.6.1.
+
+Naming's applicability policy, slice-owned knowledge in `naming/src/naming-artifact-applicability.knowledge.mjs`:
+
+| Origin | Evaluated by Naming | Applies to |
+|---|---|---|
+| Undeclared paths | Yes | Naming's candidate population |
+| `generated` | No | Naming's candidate population |
+
+- Naming's checks judge filenames written by hand. A candidate covered by a `generated` declaration is left out of the population Naming classifies: it produces no finding, is not counted in `totalFilesScanned`, and is not staged to Tree through the Naming bridges.
+- Coverage is computed on Naming's selected candidates: after scope, nested-entry membership, Naming's walk exclusions, its candidate policy and target selection. A declaration over a folder Naming's walk exclusions already skip covers no candidate.
+- The report carries one `artifactDeclarations` record per declaration (`ValidatorReportSchema-V0_1.md` §4, §6). Declarations change no scope, no walk exclusion, no candidate policy and no `scopeExclusions` record.
+- A target wholly inside a declared path gives 0 files scanned and no findings.
+- A change to this policy is a change to this contract; it is not consumer-configurable.
 
 ## CLI Usage (V0.1.8)
 

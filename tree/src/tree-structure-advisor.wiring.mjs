@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  isTreeTopLevelScanActive,
   runTreeStructureAdvisor as runTreeStructureAdvisorRuntime,
   summarizeFindings,
 } from './tree-structure-advisor.logic.mjs';
@@ -12,6 +13,11 @@ import {
   toReportedScopeExclusions,
 } from '../../src/core/suite-scoped-snapshot-input.logic.mjs';
 import { resolveValidatorDevelopmentContext } from '../../src/core/validator-development-context.logic.mjs';
+import {
+  applyArtifactDeclarations,
+  isPathDeclaredNotEvaluated,
+} from '../../src/core/artifact-declarations.logic.mjs';
+import { TREE_EVALUATED_ARTIFACT_ORIGINS } from './tree-artifact-applicability.knowledge.mjs';
 import { prepareTreeCodebaseValidationInput } from '../../structural-addressing/src/structural-addressing-tree-codebase-validation-input.logic.mjs';
 import { prepareTreeCodebaseAddressedSnapshot } from '../../structural-addressing/src/structural-addressing-tree-codebase.logic.mjs';
 import { prepareTreeAddressedOccurrenceSnapshot } from './tree-addressed-occurrence-snapshot.logic.mjs';
@@ -84,6 +90,23 @@ const collectTopLevelDirectoryNames = (repositoryRoot) =>
     .filter((directoryName) => !directoryName.startsWith('.'))
     .sort((left, right) => left.localeCompare(right));
 
+// Tree's top-level scan under artifact declarations (SD7): a scanned directory is omitted only when its
+// own path is declared with an origin Tree does not evaluate. A directory that merely contains declared
+// paths is scanned as before. At scope `repo`, each omitted directory is marked on its declaration
+// record with `topLevelFolder: true`; elsewhere the scan reports nothing, so no record is marked.
+const applyArtifactDeclarationsToTopLevelScan = (topLevelDirectoryNames, artifactDeclarationRecords, scope) => {
+  const omittedNames = new Set(
+    topLevelDirectoryNames.filter((directoryName) => isPathDeclaredNotEvaluated(directoryName, artifactDeclarationRecords)),
+  );
+  const scanActive = isTreeTopLevelScanActive(scope);
+  return {
+    topLevelDirectoryNames: topLevelDirectoryNames.filter((directoryName) => !omittedNames.has(directoryName)),
+    artifactDeclarations: artifactDeclarationRecords.map((record) =>
+      scanActive && omittedNames.has(record.path) ? { ...record, topLevelFolder: true } : record,
+    ),
+  };
+};
+
 // `registryRoots` carries the run's resolved registry roots (#41 registry lifecycle): the suite
 // root for scope profiles, the Tree root for Tree's own registries and the Naming root for the
 // Naming folder-composition registry. Without it (a direct call outside a validation run) every
@@ -120,6 +143,8 @@ export const prepareTreeStructureAdvisorInputs = (
     registryResolution,
     registryRoots: suppliedRegistryRoots,
     emergentBoundaryPolicy,
+    // The run's normalized config declarations (validator config spec §11).
+    artifactDeclarations,
   } = {},
 ) => {
   const registryRoots = resolveRegistryRoots({ registryResolution, registryRoots: suppliedRegistryRoots });
@@ -140,7 +165,18 @@ export const prepareTreeStructureAdvisorInputs = (
     : (path.relative(developmentContext.targetRepositoryRoot, developmentContext.validatorDevelopmentRoot) || '.')
       .split(path.sep)
       .join('/');
-  const selectedPaths = scopedSnapshotInputs.selectedPaths;
+  // Declaration coverage on Tree's selected paths, then Tree's applicability (suite §6.6.1). Everything
+  // below, the addressed snapshot included, reads only the evaluated paths.
+  const declarationCoverage = applyArtifactDeclarations(scopedSnapshotInputs.selectedPaths, {
+    declarations: artifactDeclarations,
+    evaluatedOrigins: TREE_EVALUATED_ARTIFACT_ORIGINS,
+  });
+  const topLevelScan = applyArtifactDeclarationsToTopLevelScan(
+    collectTopLevelDirectoryNames(repositoryRoot),
+    declarationCoverage.artifactDeclarations,
+    scopedSnapshotInputs.scope,
+  );
+  const selectedPaths = declarationCoverage.evaluatedPaths;
   const structuralAddressTargets = scopedSnapshotInputs.targetDescriptors ?? scopedSnapshotInputs.targets;
   // Occurrence identity and nesting come from Structural Addressing (Refs #45): the Addressing-owned
   // validation input adapter, the tree-codebase producer, then Tree's projection onto its snapshot
@@ -368,8 +404,9 @@ export const prepareTreeStructureAdvisorInputs = (
     selectedPaths,
     // Suite-owned nested-entry exclusions (#56), in their reported form.
     scopeExclusions: toReportedScopeExclusions(scopedSnapshotInputs.scopeExclusions),
+    artifactDeclarations: topLevelScan.artifactDeclarations,
     validatorDevelopmentRoot,
-    topLevelDirectoryNames: collectTopLevelDirectoryNames(repositoryRoot),
+    topLevelDirectoryNames: topLevelScan.topLevelDirectoryNames,
     targets: scopedSnapshotInputs.targets,
     structuralAddressSnapshot,
     preparedDependencies: {
@@ -425,6 +462,7 @@ export const runTreeStructureAdvisor = (
     registryResolution,
     registryRoots,
     emergentBoundaryPolicy,
+    artifactDeclarations,
   } = {},
 ) => {
   const preparedInputs = prepareTreeStructureAdvisorInputs(repositoryRoot, {
@@ -441,6 +479,7 @@ export const runTreeStructureAdvisor = (
     registryResolution,
     registryRoots,
     emergentBoundaryPolicy,
+    artifactDeclarations,
   });
   return runTreeStructureAdvisorRuntime(preparedInputs);
 };
