@@ -107,6 +107,11 @@ Authority labels used in this index:
 - `doc/ValidatorSpecs/nl-config/cfg-registryLifecycle.md`
   **Authority:** supporting implementation guidance (partially implemented). **Intended use:** NL/config implementation guidance for the suite registry lifecycle (#41); defer normative behavior to the registry lifecycle spec.
 
+### 4.3 Calculogic Architecture reference
+
+- `doc/ConventionRoutines/calculogic-conceptual-model.note.md`
+  **Authority:** adopted maintained reference under O2 (owner: Calculogic Architecture). Authoritative for the shared conceptual definitions and relationships it marks as [Model], within the O1–O3 boundary; informative for everything else, and restated conventions keep their own source's authority. **Intended use:** the overarching Calculogic conceptual model (#217, #222); read it for how capabilities, conventions and concerns relate before relying on any single slice document.
+
 ## 5) Transitional inventories / migration routing
 
 - `doc/ValidatorSpecs/naming-owned/naming-documentation-map-and-reorg.inventory.md`
@@ -180,6 +185,14 @@ Authority labels used in this index:
   **Authority:** audit snapshot. **Intended use:** concluding synthesis of #209 (#216): established findings across the six stages, areas 4 and 8, an index of open owner decisions (the source audits' decision records govern), and the routing to #192, #128 and #217.
 - `doc/Audits/calculogic-architecture-ownership-proposal.audit.md`
   **Authority:** audit snapshot (Draft-Assumption proposal record; not itself a decision). **Intended use:** proposal P1 and P2 for O1 and O2 from #217 (#218): Calculogic Architecture as a logical semantic ownership boundary, its scope, inclusion criteria, exclusions and alternatives. Any owner decision on O1 and O2 is recorded separately in #217.
+- `doc/Audits/calculogic-architecture-convention-boundaries-proposal.audit.md`
+  **Authority:** audit snapshot (Draft-Assumption proposal record; not itself a decision). **Intended use:** proposal for O3 and O4 from #217 (#220): which conventions fall inside the Calculogic Architecture boundary and their intended applicability. O3 and O4 stay open until the owner records a decision in #217.
+- `doc/Audits/coordinated-organization-clarification.audit.md`
+  **Authority:** audit snapshot. **Intended use:** supplement to the #209 investigation (#221): how CCS, CSCS, CCPP and Structural Addressing serve one system for organizing encapsulations across concerns, representations and depth; records what the sources establish, what the investigation underrepresented and which conclusions need qualifying, with open questions and no convention change.
+- `doc/Audits/calculogic-conceptual-model-investigation.audit.md`
+  **Authority:** audit snapshot. **Intended use:** investigation before the O2 conceptual model (#222): the owner living documents read at a pinned revision, with shared foundations, recurring principles, cooperating capabilities, Builder examples and development sequencing; evidence base for `doc/ConventionRoutines/calculogic-conceptual-model.note.md`.
+- `doc/Audits/validation-scope-artifact-declarations-proposal.audit.md`
+  **Authority:** audit snapshot (proposed contract for review; not adopted). **Intended use:** #225 (#192 investigation area 4): declared artifact provenance and slice applicability so generated output stays out of Naming and Tree; runtime implementation is not authorized until the proposal is approved.
 
 ## 8) Maintenance note
 
