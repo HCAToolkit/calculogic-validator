@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { VALIDATOR_CONFIG_VERSION } from './validator-config.contracts.mjs';
+import {
+  findArtifactDeclarationsProblem,
+  normalizeArtifactDeclarations,
+} from '../artifact-declarations.logic.mjs';
 
 const fail = (message) => {
   throw new Error(`Invalid validator config: ${message}`);
@@ -28,6 +32,8 @@ const normalizeConfig = (config) => ({
   version: VALIDATOR_CONFIG_VERSION,
   ...(config?.strictExit === undefined ? {} : { strictExit: config.strictExit }),
   ...(config?.linguisticProfile === undefined ? {} : { linguisticProfile: normalizeLinguisticProfile(config.linguisticProfile) }),
+  // Validator config spec §11.4: retained when provided (an empty array included), sorted by path.
+  ...(config?.artifacts === undefined ? {} : { artifacts: normalizeArtifactDeclarations(config.artifacts) }),
 });
 
 // Validator config spec §10.4: every stopping diagnostic names the requested profile. The parts of the
@@ -69,7 +75,7 @@ const validateConfig = (config) => {
     );
   }
 
-  assertOnlyKeys(config, ['version', 'strictExit', 'linguisticProfile', '$schema'], 'root');
+  assertOnlyKeys(config, ['version', 'strictExit', 'linguisticProfile', 'artifacts', '$schema'], 'root');
 
   if (config.version !== VALIDATOR_CONFIG_VERSION) {
     fail(`version must be "${VALIDATOR_CONFIG_VERSION}".`);
@@ -81,6 +87,14 @@ const validateConfig = (config) => {
 
   if (config.linguisticProfile !== undefined) {
     validateLinguisticProfile(config.linguisticProfile);
+  }
+
+  // Validator config spec §11: artifact declarations are checked before any traversal.
+  if (config.artifacts !== undefined) {
+    const problem = findArtifactDeclarationsProblem(config.artifacts);
+    if (problem !== null) {
+      fail(problem);
+    }
   }
 };
 

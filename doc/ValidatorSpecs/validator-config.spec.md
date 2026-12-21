@@ -48,6 +48,7 @@ Allowed root keys:
 - `$schema` (optional string hint)
 - `strictExit` (optional boolean; enables strict exit semantics)
 - `linguisticProfile` (optional object `{ profileId, profileVersion? }`; selects the run's language profile, §10)
+- `artifacts` (optional array of `{ path, origin }`; declares locally materialized artifacts, §11)
 
 ## 5) Strictness rules
 
@@ -62,6 +63,7 @@ Runtime loading returns normalized config with deterministic shaping:
 - Output always sets `version: "0.1"`.
 - `strictExit` is retained only when provided.
 - `linguisticProfile` is retained only when provided, with `profileVersion` only when provided (§10.3).
+- `artifacts` is retained when provided, an empty array included, with its declarations sorted by `path` (§11.4).
 
 ## 7) Registry inputs
 
@@ -159,3 +161,57 @@ An explicitly requested evidence source never silently becomes optional, so ever
 - **Diagnostics are actionable.** Every stopping diagnostic names the requested `profileId` and, when one was pinned, the requested `profileVersion`, together with the problem.
 - **Same behavior in every CLI.** `validate:naming`, `validate:tree` and `validate:all` load the key through this contract and behave identically in every case above, including the order of the two stages. This holds even where a CLI's own output does not carry lexical evidence.
 - A stage-1 failure is the same failure mode as any other invalid config content (§8).
+
+## 11) Artifact declarations (calculogic-validator#225)
+
+Current runtime. Adopted with SD1–SD8 on #225; design record: the validation-scope proposal merged through calculogic-validator#226. What declarations do in a run, and who owns which part, is the suite contract's §6.6.1 (`ValidatorSuite-Contracts-And-Modes.md`).
+
+### 11.1 Key
+
+```json
+{
+  "version": "0.1",
+  "artifacts": [
+    { "path": "dist", "origin": "generated" },
+    { "path": "public/mediapipe-wasm", "origin": "generated" }
+  ]
+}
+```
+
+- `artifacts` (optional array): artifact declarations. Each is an object with exactly `path` and `origin`; any other field is rejected, so later fields are added only by contract amendment.
+- A declaration states a repository fact. It is not a scope rule, an exclusion, a registry record or a finding policy, and it creates no finding.
+- Declarations apply only to runs that pass `--config`. Nothing is inferred: Git tracking, `.gitignore`, folder-name heuristics and consumer-specific roots are never used as declarations.
+
+### 11.2 Path rules
+
+Every rule is checked when the config is loaded.
+
+| Case | Rule |
+|---|---|
+| Form | Repository-relative, `/`-separated segments; at least one segment |
+| Rejected forms | Empty string; absolute paths (leading `/`); Windows forms (`\`, drive letters such as `C:`, UNC `//`); `.` or `..` segments; empty segments (`a//b`); a trailing `/`; leading or trailing whitespace |
+| Pattern characters | `*`, `?`, `[`, `]`, `{` and `}` are rejected. There is no glob matching |
+| Normalization | None beyond the checks above: the declared string is the path |
+| Case | Case-sensitive. A declaration matches only the spelling the walk collected |
+| Segment boundaries | A declaration covers the path itself and paths under it by whole segments: `dist` covers `dist/a.js`, never `dist-old` or `distribution/x` |
+| Files and directories | A declaration may name a file or a directory; a directory covers every descendant |
+| Absent paths | Valid. Generated output is often absent in a fresh clone |
+| Duplicates and overlaps | Rejected: no two declarations name the same path, and no declaration lies under another. The check compares declared strings by segments and needs no file system |
+
+### 11.3 Origin vocabulary
+
+- `generated` is the only value. It describes how the artifact is materialized at the declared repository location: produced or copied there by a tool or script, rather than written there by hand. It covers build output and files copied into place from an installed package.
+- It does not establish who created the original content, the upstream source, content ownership or the artifact's semantic responsibility.
+- Another value, or a field recording a producer or upstream source, is added only by contract amendment, after its meaning is investigated. A need that does not describe materialization becomes its own field, not a value of `origin`.
+
+### 11.4 Normalization and `configDigest`
+
+- Each declaration keeps exactly `path` and `origin`, and the declarations are sorted by `path`.
+- **Sort order.** Paths are compared as strings of UTF-16 code units (JavaScript's `<`): locale-independent and case-sensitive. This rule applies to artifact declarations only; other orderings in the Validator are unchanged.
+- **Digest.** `configDigest` keeps its contract: a digest of the normalized config. Two configs that differ only in declaration order normalize identically, so their digests and reports are identical. The digest computation, and its array-order behavior for any other key, are unchanged.
+- **Absent versus empty.** Without the key, behavior and reports are exactly as before the key existed, `configDigest` included. `"artifacts": []` is valid and semantically the same as no declarations: findings, counts, addresses, evidence and report fields are identical and no `artifactDeclarations` field is emitted. The empty array is retained in the normalized config (§6), so `configDigest` differs from a config without the key.
+
+### 11.5 Validation failures
+
+An invalid `artifacts` value is invalid config (§8): stderr diagnostic, exit code 1, no report, in `validate:naming`, `validate:tree` and `validate:all` alike. Each diagnostic names the declaration by index and, where it is a string, its path, together with the rule it breaks; an overlap names both paths.
+

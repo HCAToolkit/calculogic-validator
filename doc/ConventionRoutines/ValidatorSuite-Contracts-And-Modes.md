@@ -142,6 +142,43 @@ Guardrail: the helper does not own slice meaning. Slice runtimes remain responsi
 
 Cross-slice validators should start from this shared scoped snapshot/input layer before applying cross-slice interpretation rules.
 
+#### 6.6.1 Artifact declarations: coverage and slice applicability (calculogic-validator#225)
+
+Status: Canonical suite boundary contract (current runtime). Adopted with SD1–SD8 on #225; design record: the validation-scope proposal merged through calculogic-validator#226.
+
+A consumer may declare artifact paths in validator config (`artifacts`, `validator-config.spec.md` §11). A declaration is a repository fact: the artifact at that path has an `origin`. It is not a scope rule and not an exclusion: it never changes what scope, nested-entry membership, walk exclusions, candidate policy or target selection select.
+
+Ownership:
+
+| Party | Owns |
+|---|---|
+| Consumer | Its declarations |
+| Suite core | Validating and normalizing declarations once per run, with the rest of the config; the origin vocabulary; the one coverage rule below; the shared helper that applies it (`src/core/artifact-declarations.logic.mjs`); the report record shape |
+| Each slice | Its own population, collected exactly as before; its applicability policy: which declared origins its checks evaluate. The policy is slice-owned knowledge in code and in the slice's own contract, not a registry and not consumer-configurable |
+
+Coverage and populations:
+
+- **One coverage rule.** A path is covered by a declaration when it equals the declared path or lies under it by whole segments. Matching is lexical and case-sensitive. Declarations never overlap, so at most one covers a path.
+- **Applied to each slice's own population.** No shared inventory is built and nothing is pruned during traversal. Each slice applies the rule to the population its existing collection produced.
+- **Two logical populations per slice and run.**
+  - The **selected population** is what the slice's collection and target selection produce, before any declaration is considered: after scope, nested-entry membership, the slice's walk exclusions, its candidate policy (Naming) and target selection. Coverage and the reported `matchedPaths` count are computed on it.
+  - The **evaluated population** is the selected population minus covered paths whose origin the slice does not evaluate. The slice's checks receive only this population.
+- **A declaration covering a walk-excluded folder** covers nothing in that slice's population: that slice never collected it.
+- **Symlinks** are matched by their collected lexical path. Nested-entry membership is unchanged: a declaration never causes a symlink to be followed, and an excluded entry is recorded in `scopeExclusions` whether or not it is declared.
+- **Ancestors are never classified.** A declaration covers its path and descendants only. A folder that merely contains declared paths keeps its occurrence while any evaluated path lies under it; it disappears only when every path under it is left out, because folders are derived from selected files.
+- **Targets.** Declarations are written relative to the repository root, never to a target. A target wholly inside a declared, non-evaluated path gives the slice an empty evaluated population; a slice may still report repository-level findings that do not depend on that population (Tree's top-level scan). Exit codes follow the existing exit policy applied to the complete report.
+
+Current applicability policies:
+
+| Slice | Evaluates undeclared paths | Evaluates `generated` | Applies to |
+|---|---|---|---|
+| Naming | Yes | No | Its candidate population |
+| Tree | Yes | No | Its selected paths, hence its addressed snapshot and evidence; its top-level folder scan, which omits a top-level directory only when that directory's own path is declared with an origin Tree does not evaluate |
+
+Reports carry one `artifactDeclarations` record per declaration and slice (`ValidatorReportSchema-V0_1.md` §4, §6), separate from `scopeExclusions`. A declaration never creates a finding.
+
+Unaffected: `addressing:get-tree` (its own walk; it takes no config), Structural Addressing's producer, profiles and grammar, the registry lifecycle and scope profiles.
+
 
 ### 6.7 Validator development context for `validator` scope (Canonical)
 

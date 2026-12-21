@@ -382,6 +382,8 @@ export const runNamingValidator = (preparedInputs = {}) => {
     scope: preparedInputs.scope ?? DEFAULT_VALIDATOR_SCOPE,
     // Suite-owned nested-entry exclusions (#56), present only when an entry was excluded.
     ...(scopeExclusions.length > 0 ? { scopeExclusions } : {}),
+    // Artifact declaration provenance (#225, report schema §6), present only with declarations.
+    ...(preparedInputs.artifactDeclarations?.length > 0 ? { artifactDeclarations: preparedInputs.artifactDeclarations } : {}),
     filters: {
       isFiltered: resolvedTargets.length > 0,
       ...(resolvedTargets.length > 0

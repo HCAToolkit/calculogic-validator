@@ -91,6 +91,7 @@ export const runNamingCli = ({
       scope: parsed.selectedScope,
       targets: parsed.targets,
       registryResolution,
+      artifactDeclarations: config?.artifacts,
     });
   } catch (error) {
     printValidatorUsageErrorToStderr(error.message, usageLines);
